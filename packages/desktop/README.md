@@ -7,6 +7,7 @@ npm run desktop -w packages/desktop        # build and start
 npm run dev -w packages/desktop            # with its own copy of the tasks; changes to the screens show at once
 npm run desktop:build -w packages/desktop  # release/Todoer/Todoer.exe, runs without Node; copy the whole folder
 npm run desktop:install -w packages/desktop # the same, installed in %LOCALAPPDATA%\Programs\Todoer; quit the app first
+npm run desktop:installer -w packages/desktop # release/installer/Todoer-Setup-x.y.z.exe, for other people
 npx vitest run packages/desktop            # logic
 npm run e2e -w packages/desktop            # starts the real app with temporary data
 ```

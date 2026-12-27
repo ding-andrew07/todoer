@@ -1,0 +1,16 @@
+{
+  "appId": "todoer.desktop",
+  "productName": "Todoer",
+  "electronVersion": "45.8.2",
+  "extraMetadata": { "name": "todoer" },
+  "directories": { "output": "release/installer", "buildResources": "release/build-resources" },
+  "win": { "icon": "release/icon.ico" },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": false,
+    "artifactName": "Todoer-Setup-${version}.${ext}",
+    "shortcutName": "Todoer",
+    "createDesktopShortcut": false,
+    "deleteAppDataOnUninstall": false
+  }
+}

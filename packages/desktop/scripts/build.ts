@@ -35,7 +35,8 @@ copyFileSync(join(root, '../../docs/markdown-format.md'), join(dist, 'markdown-f
 const install = process.argv.includes('--install');
 if (install && process.platform !== 'win32') throw new Error('Installing is only set up for Windows');
 if (install || process.argv.includes('--package')) {
-  const electron = join(dirname(createRequire(import.meta.url).resolve('electron/package.json')), 'dist');
+  // Outside of Electron, its package is the path of the program, and downloads it if it is not there yet.
+  const electron = dirname(createRequire(import.meta.url)('electron') as string);
   const target = join(root, 'release', 'Todoer');
   rmSync(target, { recursive: true, force: true });
   mkdirSync(dirname(target), { recursive: true });
@@ -49,6 +50,8 @@ if (install || process.argv.includes('--package')) {
   const files = join(target, 'resources', 'app');
   cpSync(dist, join(files, 'dist'), { recursive: true });
   writeFileSync(join(files, 'package.json'), JSON.stringify({ name: 'todoer', productName: 'Todoer', version, type: 'module', main: 'dist/main.mjs' }));
+  // For the installer (electron-builder.json).
+  if (process.platform === 'win32') writeFileSync(join(root, 'release', 'icon.ico'), icoFile((size) => iconPng(size, 'rounded')));
   console.log(`Ready: ${join(target, to)}`);
 
   if (install) {
@@ -58,6 +61,9 @@ if (install || process.argv.includes('--package')) {
     rmSync(fresh, { recursive: true, force: true });
     rmSync(old, { recursive: true, force: true });
     cpSync(target, fresh, { recursive: true });
+    // Belongs to the installer, and Windows still lists it.
+    const uninstaller = 'Uninstall Todoer.exe';
+    if (existsSync(join(installed, uninstaller))) copyFileSync(join(installed, uninstaller), join(fresh, uninstaller));
     if (existsSync(installed)) await whenFree(() => renameSync(installed, old));
     await whenFree(() => renameSync(fresh, installed));
     rmSync(old, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });

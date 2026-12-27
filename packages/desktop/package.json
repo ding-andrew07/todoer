@@ -9,11 +9,13 @@
     "dev": "node scripts/dev.ts",
     "desktop:build": "node scripts/build.ts --package",
     "desktop:install": "node scripts/build.ts --install",
+    "desktop:installer": "node scripts/build.ts --package && electron-builder --win nsis --x64 --prepackaged release/Todoer --config electron-builder.json --publish never",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --root ../.. packages/desktop",
     "e2e": "playwright test --config tests/playwright.config.ts"
   },
   "devDependencies": {
+    "electron-builder": "^26.18.0",
     "resedit": "^3.1.1"
   }
 }
