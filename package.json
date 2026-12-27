@@ -1,6 +1,7 @@
 {
   "name": "todoer",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=24.24.0"
   },

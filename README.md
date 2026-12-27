@@ -49,3 +49,7 @@ node packages/importer/src/cli.ts load "$env:APPDATA\Todoer\todoer.sqlite"
 - The desktop app: [packages/desktop](packages/desktop/README.md); the screens: [packages/app](packages/app/README.md)
 
 Todoer is not connected with Todoist or Doist.
+
+## License
+
+[MIT](LICENSE)
