@@ -1,0 +1,28 @@
+.backdrop { position: fixed; inset: 0; z-index: var(--z-layer); }
+.hidden { visibility: hidden; }
+.dim { background: var(--backdrop); }
+
+.panel {
+  position: fixed;
+  z-index: var(--z-layer);
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  border: 1px solid var(--raised-border);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  outline: none;
+}
+
+@media (max-width: 639px) {
+  .backdrop { background: var(--backdrop); }
+  .sheet {
+    inset: auto 0 var(--keyboard, 0px) 0 !important;
+    width: 100% !important;
+    max-width: none;
+    max-height: calc(85dvh - var(--keyboard, 0px)) !important;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+}

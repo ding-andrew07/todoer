@@ -1,0 +1,71 @@
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid var(--priority);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--priority) 14%, transparent);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.timeline { margin-top: 28px; }
+.timeline header { display: flex; align-items: center; justify-content: space-between; min-height: 34px; border-bottom: 1px solid var(--divider); }
+.timeline h3 { font-size: 14px; }
+.timeline ol { margin: 0; padding: 0; list-style: none; }
+.timeline li { position: relative; }
+/* The line that joins the entries. */
+.timeline li:not(:last-child)::before { content: ''; position: absolute; top: 40px; bottom: -10px; left: 13px; width: 1px; background: var(--divider); }
+.timeline li:has(form)::before { display: none; }
+.none { margin: 12px 0; color: var(--text-faint); font-size: 13px; }
+
+.entry { display: flex; gap: 12px; padding: 12px 0 4px; }
+.entry > div:not(.entryActions) { flex: 1; min-width: 0; padding-top: 4px; }
+.entry p { margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.kind { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--press); color: var(--text-2); }
+.when { color: var(--text-faint); font-size: 13px; }
+.when b { margin-right: 4px; color: var(--text); font-weight: 600; }
+.entryActions { display: flex; flex: none; gap: 2px; color: var(--text-faint); }
+@media (hover: hover) {
+  .entryActions { opacity: 0; }
+  .entry:hover .entryActions, .entryActions:focus-within { opacity: 1; }
+}
+@media (hover: none) { .entryActions { gap: 18px; padding-right: 8px; } }
+
+.log { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 18px; }
+.log li { position: relative; display: flex; gap: 9px; padding-bottom: 10px; }
+.log li:last-child { padding-bottom: 0; }
+/* The line that joins the entries, in the column of the checkboxes above. */
+.log li:not(:last-child)::before { content: ''; position: absolute; top: 20px; bottom: -2px; left: 9px; width: 1px; background: var(--divider); }
+.log li > div { flex: 1; min-width: 0; }
+.log .kind { width: 19px; height: 19px; }
+.log .when { font-size: 12px; }
+.log p { display: -webkit-box; overflow: hidden; margin: 0; color: var(--text-2); overflow-wrap: anywhere; white-space: pre-line; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.log .earlier { padding-left: 28px; color: var(--text-faint); font-size: 12px; }
+
+.form { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; padding: 12px; border: 1px solid var(--raised-border); border-radius: var(--radius-large); background: var(--raised); }
+.formTop { display: flex; flex-wrap: wrap; gap: 10px; }
+.formTop > div { flex: 1; min-width: 220px; }
+.form input[type='date'], .noteField, .nextField { border: 1px solid var(--raised-border); border-radius: var(--radius); background: var(--page); color: var(--text); font: inherit; }
+.form input[type='date'] { padding: 4px 8px; }
+.form input[type='date']:invalid { border-color: var(--danger); }
+.noteField { min-height: 76px; max-height: 240px; padding: 8px 10px; field-sizing: content; resize: vertical; }
+.nextField { padding: 6px 10px 4px; }
+.nextField > span { color: var(--text-faint); font-size: 12px; }
+/* The same for both, which lie on top of each other: see TitleField. */
+.nextField textarea, .nextField div > div { font: 14px/22px var(--font); }
+.formButtons { display: flex; justify-content: flex-end; gap: 8px; }
+
+.contactDialog { padding: 16px 20px 8px; overflow: auto; }
+.contactDialog h2 { font-size: 16px; overflow-wrap: anywhere; }
+.contactDialog .form { padding: 0; border: 0; background: none; }
+
+@media (max-width: 639px) {
+  /* Less than 16px makes phones zoom in on the field. */
+  .form input[type='date'] { min-height: 44px; font-size: 16px; }
+  .noteField { min-height: 88px; font-size: 16px; }
+  .nextField textarea, .nextField div > div { font-size: 16px; line-height: 24px; }
+  .timeline header { min-height: 48px; }
+}

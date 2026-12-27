@@ -1,0 +1,25 @@
+.checkbox {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 2px solid var(--priority);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--priority) var(--tint), transparent);
+  color: var(--priority);
+}
+/* A larger target than the ring itself. */
+.checkbox::after { content: ''; position: absolute; inset: -7px; }
+.reminder { border: 0; border-radius: 30%; background: color-mix(in srgb, var(--priority) 24%, transparent); }
+.checkbox > svg { grid-area: 1 / 1; }
+.checkbox svg { opacity: 0; transition: opacity .1s; }
+.checkbox:hover svg { opacity: 1; }
+.checkbox .pin, .checkbox[aria-checked='false']:disabled .pin { opacity: 1; }
+.checkbox:hover .pin, .checkbox[aria-checked='true'] .pin { opacity: 0; }
+.checkbox[aria-checked='true'] { background: var(--priority); color: var(--page); }
+.checkbox[aria-checked='true'] svg { opacity: 1; }
+@media (hover: none) {
+  .checkbox::after { inset: -15px; }
+  .checkbox[aria-checked='false']:hover svg { opacity: 0; }
+  .checkbox[aria-checked='false']:hover .pin { opacity: 1; }
+}

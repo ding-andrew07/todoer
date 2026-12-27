@@ -1,0 +1,1449 @@
+{
+ "now": "2026-12-25T09:20",
+ "weekday": "Friday",
+ "week_start": "sunday",
+ "results": [
+  {
+   "phrase": "today",
+   "due": {
+    "date": "2026-12-25",
+    "string": "today",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tod",
+   "due": {
+    "date": "2026-12-25",
+    "string": "tod",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tomorrow",
+   "due": {
+    "date": "2026-12-26",
+    "string": "tomorrow",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tom",
+   "due": {
+    "date": "2026-12-26",
+    "string": "tom",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tmr",
+   "due": {
+    "date": "2026-12-26",
+    "string": "tmr",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "yesterday",
+   "due": {
+    "date": "2026-12-24",
+    "string": "yesterday",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "monday",
+   "due": {
+    "date": "2026-12-28",
+    "string": "monday",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "fri",
+   "due": {
+    "date": "2026-12-25",
+    "string": "fri",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "friday",
+   "due": {
+    "date": "2026-12-25",
+    "string": "friday",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "sat",
+   "due": {
+    "date": "2026-12-26",
+    "string": "sat",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "next friday",
+   "due": {
+    "date": "2027-01-01",
+    "string": "next friday",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "next monday",
+   "due": {
+    "date": "2027-01-04",
+    "string": "next monday",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "next week",
+   "due": {
+    "date": "2026-12-28",
+    "string": "next week",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "next month",
+   "due": {
+    "date": "2027-01-25",
+    "string": "next month",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "next year",
+   "due": {
+    "date": "2027-12-25",
+    "string": "next year",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "this weekend",
+   "due": {
+    "date": "2026-12-26",
+    "string": "this weekend",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "weekend",
+   "due": {
+    "date": "2026-12-26",
+    "string": "weekend",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "next weekend",
+   "due": {
+    "date": "2027-01-02",
+    "string": "next weekend",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "later this week",
+   "due": {
+    "date": "2026-12-27",
+    "string": "later this week",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in 3 days",
+   "due": {
+    "date": "2026-12-28",
+    "string": "in 3 days",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in 1 day",
+   "due": {
+    "date": "2026-12-26",
+    "string": "in 1 day",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in 2 weeks",
+   "due": {
+    "date": "2027-01-08",
+    "string": "in 2 weeks",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in a week",
+   "due": {
+    "date": "2027-01-01",
+    "string": "in a week",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in 3 months",
+   "due": {
+    "date": "2027-03-25",
+    "string": "in 3 months",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in 2 hours",
+   "due": {
+    "date": "2026-12-25T11:20:24",
+    "string": "in 2 hours",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in 30 minutes",
+   "due": {
+    "date": "2026-12-25T09:50:24",
+    "string": "in 30 minutes",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "+3 days",
+   "due": {
+    "date": "2026-12-28",
+    "string": "+3 days",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "5 days from now",
+   "due": {
+    "date": "2026-12-30",
+    "string": "5 days from now",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "end of month",
+   "due": {
+    "date": "2026-12-31",
+    "string": "end of month",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "eom",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "mid january",
+   "due": {
+    "date": "2027-01-15",
+    "string": "mid january",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "first day",
+   "due": {
+    "date": "2027-01-01",
+    "string": "first day",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "last day",
+   "due": {
+    "date": "2026-12-31",
+    "string": "last day",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "jan 5",
+   "due": {
+    "date": "2027-01-05",
+    "string": "jan 5",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "5 jan",
+   "due": {
+    "date": "2027-01-05",
+    "string": "5 jan",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "january 5th",
+   "due": {
+    "date": "2027-01-05",
+    "string": "january 5th",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "5th january",
+   "due": {
+    "date": "2027-01-05",
+    "string": "5th january",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "jan 5 2028",
+   "due": {
+    "date": "2028-01-05",
+    "string": "jan 5 2028",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "dec 20",
+   "due": {
+    "date": "2027-12-20",
+    "string": "dec 20",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "dec 24",
+   "due": {
+    "date": "2027-12-24",
+    "string": "dec 24",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "dec 31",
+   "due": {
+    "date": "2026-12-31",
+    "string": "dec 31",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "27th",
+   "due": {
+    "date": "2026-12-27",
+    "string": "27th",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "3rd",
+   "due": {
+    "date": "2027-01-03",
+    "string": "3rd",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "15",
+   "due": {
+    "date": "2026-12-15T00:00:00",
+    "string": "15",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "1/5",
+   "due": {
+    "date": "2027-01-05",
+    "string": "1/5",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "1/5/2027",
+   "due": {
+    "date": "2027-01-05",
+    "string": "1/5/2027",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "2027-02-03",
+   "due": {
+    "date": "2027-02-03",
+    "string": "2027-02-03",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "feb 30",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "2/29",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "new year",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "new year day",
+   "due": {
+    "date": "2027-01-01",
+    "string": "new year day",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "valentine",
+   "due": {
+    "date": "2027-02-14",
+    "string": "valentine",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "halloween",
+   "due": {
+    "date": "2027-10-31",
+    "string": "halloween",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "christmas",
+   "due": {
+    "date": "2026-12-25",
+    "string": "christmas",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "3pm",
+   "due": {
+    "date": "2026-12-25T15:00:00",
+    "string": "3pm",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "15:00",
+   "due": {
+    "date": "2026-12-25T15:00:00",
+    "string": "15:00",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "at 8",
+   "due": {
+    "date": "2026-12-25T20:00:00",
+    "string": "at 8",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "8am",
+   "due": {
+    "date": "2026-12-26T08:00:00",
+    "string": "8am",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "11:59pm",
+   "due": {
+    "date": "2026-12-25T23:59:00",
+    "string": "11:59pm",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "noon",
+   "due": {
+    "date": "2026-12-25T12:00:00",
+    "string": "noon",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "midnight",
+   "due": {
+    "date": "2026-12-26T00:00:00",
+    "string": "midnight",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tonight",
+   "due": {
+    "date": "2026-12-25T22:00:00",
+    "string": "tonight",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "this morning",
+   "due": {
+    "date": "2026-12-26T09:00:00",
+    "string": "this morning",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "this afternoon",
+   "due": {
+    "date": "2026-12-25T12:00:00",
+    "string": "this afternoon",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "this evening",
+   "due": {
+    "date": "2026-12-25T19:00:00",
+    "string": "this evening",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tomorrow morning",
+   "due": {
+    "date": "2026-12-26T09:00:00",
+    "string": "tomorrow morning",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tomorrow evening",
+   "due": {
+    "date": "2026-12-26T19:00:00",
+    "string": "tomorrow evening",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tomorrow at 9",
+   "due": {
+    "date": "2026-12-26T09:00:00",
+    "string": "tomorrow at 9",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "tomorrow 9:30am",
+   "due": {
+    "date": "2026-12-26T09:30:00",
+    "string": "tomorrow 9:30am",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "fri 3pm",
+   "due": {
+    "date": "2026-12-25T15:00:00",
+    "string": "fri 3pm",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "3pm fri",
+   "due": {
+    "date": "2026-12-25T15:00:00",
+    "string": "3pm fri",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "jan 5 at 14:30",
+   "due": {
+    "date": "2027-01-05T14:30:00",
+    "string": "jan 5 at 14:30",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "today at 1am",
+   "due": {
+    "date": "2026-12-25T01:00:00",
+    "string": "today at 1am",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "monday 9",
+   "due": {
+    "date": "2026-12-28T09:00:00",
+    "string": "monday 9",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every day",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "daily",
+   "due": {
+    "date": "2026-12-25",
+    "string": "daily",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "ev day",
+   "due": {
+    "date": "2026-12-25",
+    "string": "ev day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "everyday",
+   "due": {
+    "date": "2026-12-25",
+    "string": "everyday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every morning",
+   "due": {
+    "date": "2026-12-26T09:00:00",
+    "string": "every morning",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every evening",
+   "due": {
+    "date": "2026-12-25T19:00:00",
+    "string": "every evening",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every night",
+   "due": {
+    "date": "2026-12-25T22:00:00",
+    "string": "every night",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every day at 9am",
+   "due": {
+    "date": "2026-12-26T09:00:00",
+    "string": "every day at 9am",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "daily at 21:00",
+   "due": {
+    "date": "2026-12-25T21:00:00",
+    "string": "daily at 21:00",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every weekday",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every weekday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every workday",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every workday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every weekend",
+   "due": {
+    "date": "2026-12-26",
+    "string": "every weekend",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every week",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every week",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "weekly",
+   "due": {
+    "date": "2026-12-25",
+    "string": "weekly",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every month",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every month",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "monthly",
+   "due": {
+    "date": "2026-12-25",
+    "string": "monthly",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every year",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every year",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "yearly",
+   "due": {
+    "date": "2026-12-25",
+    "string": "yearly",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every quarter",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every quarter",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "quarterly",
+   "due": {
+    "date": "2026-12-25",
+    "string": "quarterly",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every hour",
+   "due": {
+    "date": "2026-12-25T09:20:35",
+    "string": "every hour",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 2 hours",
+   "due": {
+    "date": "2026-12-25T09:20:35",
+    "string": "every 2 hours",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every monday",
+   "due": {
+    "date": "2026-12-28",
+    "string": "every monday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "ev mon",
+   "due": {
+    "date": "2026-12-28",
+    "string": "ev mon",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every mon, wed, fri",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every mon, wed, fri",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every tue and thu at 6pm",
+   "due": {
+    "date": "2026-12-29T18:00:00",
+    "string": "every tue and thu at 6pm",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every fri 3pm",
+   "due": {
+    "date": "2026-12-25T15:00:00",
+    "string": "every fri 3pm",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every other day",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every other day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every other week",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every other week",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every other friday",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every other friday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 2 fridays",
+   "due": {
+    "date": "2027-01-08",
+    "string": "every 2 fridays",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 2nd friday",
+   "due": {
+    "date": "2027-01-08",
+    "string": "every 2nd friday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 3 days",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every 3 days",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 2 weeks",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every 2 weeks",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 3 months",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every 3 months",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 2 years",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every 2 years",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 3rd day",
+   "due": {
+    "date": "2027-01-03",
+    "string": "every 3rd day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 15",
+   "due": {
+    "date": "2027-01-15",
+    "string": "every 15",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 15th",
+   "due": {
+    "date": "2027-01-15",
+    "string": "every 15th",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 1st",
+   "due": {
+    "date": "2027-01-01",
+    "string": "every 1st",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 31",
+   "due": {
+    "date": "2026-12-31",
+    "string": "every 31",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 30",
+   "due": {
+    "date": "2026-12-30",
+    "string": "every 30",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 2, 15, 27",
+   "due": {
+    "date": "2026-12-27",
+    "string": "every 2, 15, 27",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every last day",
+   "due": {
+    "date": "2026-12-31",
+    "string": "every last day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every last friday",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every last friday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 1st monday",
+   "due": {
+    "date": "2027-01-04",
+    "string": "every 1st monday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 3rd wednesday",
+   "due": {
+    "date": "2027-01-20",
+    "string": "every 3rd wednesday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every first workday",
+   "due": {
+    "date": "2027-01-01",
+    "string": "every first workday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every last workday",
+   "due": {
+    "date": "2026-12-31",
+    "string": "every last workday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 1st wed jan, 3rd thu jul",
+   "due": {
+    "date": "2027-01-06",
+    "string": "every 1st wed jan, 3rd thu jul",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every jan 5",
+   "due": {
+    "date": "2027-01-05",
+    "string": "every jan 5",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 14 jan, 14 apr",
+   "due": {
+    "date": "2027-01-14",
+    "string": "every 14 jan, 14 apr",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every dec 25",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every dec 25",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every feb 29",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "every! day",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every! day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every! 3 days",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every! 3 days",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every! week",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every! week",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every! monday",
+   "due": {
+    "date": "2026-12-28",
+    "string": "every! monday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "after 3 days",
+   "due": {
+    "date": "2026-12-25",
+    "string": "after 3 days",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 3 days starting jan 10",
+   "due": {
+    "date": "2027-01-10",
+    "string": "every 3 days",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every day starting jan 3",
+   "due": {
+    "date": "2027-01-03",
+    "string": "every day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every mon starting jan 11",
+   "due": {
+    "date": "2027-01-11",
+    "string": "every mon",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every day until jan 5",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every day ending 2027-01-05",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every day ending jan 5",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every day ending 2027-01-05",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every day from jan 3 until jan 9",
+   "due": {
+    "date": "2027-01-03",
+    "string": "every day ending 2027-01-09",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every day for 3 weeks",
+   "due": {
+    "date": "2026-12-25",
+    "string": "every day ending 2027-01-15",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every monday at 9am starting jan 11",
+   "due": {
+    "date": "2027-01-11T09:00:00",
+    "string": "every monday at 9am",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 2nd friday starting jan 9",
+   "due": {
+    "date": "2027-02-12",
+    "string": "every 2nd friday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every other friday starting jan 2",
+   "due": {
+    "date": "2027-01-15",
+    "string": "every other friday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 31 starting feb 1",
+   "due": {
+    "date": "2027-02-28",
+    "string": "every 31",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 30 starting feb 1",
+   "due": {
+    "date": "2027-02-28",
+    "string": "every 30",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every last day starting feb 1",
+   "due": {
+    "date": "2027-02-28",
+    "string": "every last day",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every 3 months starting nov 30",
+   "due": {
+    "date": "2027-11-30",
+    "string": "every 3 months",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every month starting jan 31",
+   "due": {
+    "date": "2027-01-31",
+    "string": "every month",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every feb 29 starting jan 1 2027",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "every workday starting jan 2",
+   "due": {
+    "date": "2027-01-04",
+    "string": "every workday",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "every! 2 weeks starting jan 4",
+   "due": {
+    "date": "2027-01-04",
+    "string": "every! 2 weeks",
+    "is_recurring": true,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "someday",
+   "due": {
+    "date": "2027-02-25",
+    "string": "someday",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "soon",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "asap",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "maybe",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "every",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "p1 today",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "may",
+   "due": {
+    "date": "2027-05-01",
+    "string": "may",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "march",
+   "due": {
+    "date": "2027-03-01",
+    "string": "march",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "sun",
+   "due": {
+    "date": "2026-12-27",
+    "string": "sun",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "second",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "every blue moon",
+   "error": "INVALID_DATE"
+  },
+  {
+   "phrase": "no date",
+   "due": null
+  },
+  {
+   "phrase": "0 days",
+   "due": {
+    "date": "2026-12-25",
+    "string": "0 days",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "in 0 days",
+   "due": {
+    "date": "2026-12-25",
+    "string": "in 0 days",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "32nd",
+   "due": {
+    "date": "2026-12-31",
+    "string": "32nd",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "25:00",
+   "due": {
+    "date": "2026-12-25T13:00:00",
+    "string": "25:00",
+    "is_recurring": false,
+    "timezone": null
+   }
+  },
+  {
+   "phrase": "13pm",
+   "due": {
+    "date": "2026-12-25T13:00:00",
+    "string": "13pm",
+    "is_recurring": false,
+    "timezone": null
+   }
+  }
+ ]
+}

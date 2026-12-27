@@ -1,0 +1,15 @@
+# Nothing gets in unless it is listed here, so neither data nor secrets end up in the image.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!packages
+packages/desktop/*
+packages/importer/*
+!packages/*/package.json
+**/node_modules
+**/dist
+**/test
+**/tests
+**/.env*
+**/*.sqlite*

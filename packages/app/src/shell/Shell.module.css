@@ -1,0 +1,34 @@
+.shell { display: flex; height: 100dvh; }
+.main { flex: 1; min-width: 0; height: 100%; }
+.wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100dvh; color: var(--text-2); }
+
+.drawer { position: fixed; inset: 0 auto 0 0; z-index: var(--z-layer); display: flex; box-shadow: var(--shadow); outline: none; }
+.drawer > nav { width: min(300px, 82vw); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--divider);
+  background: var(--sidebar);
+}
+.tab { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 56px; color: var(--text-2); font-size: 11px; line-height: 14px; text-decoration: none; }
+.current { color: var(--accent); }
+/* The toolbar for selected tasks needs the space. */
+.shell:has([role='toolbar']) .fab { display: none; }
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: var(--z-drawer);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow);
+}

@@ -1,0 +1,40 @@
+.dialog { overflow: hidden; }
+.search { display: flex; flex-direction: column; min-height: 0; }
+.field { display: flex; align-items: center; gap: 10px; flex: none; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--divider); }
+.field > svg { flex: none; color: var(--text-faint); }
+.field input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font-size: 16px; outline: none; }
+.field input::-webkit-search-cancel-button {
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(45deg, transparent 47%, currentcolor 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, currentcolor 47% 53%, transparent 53%);
+  opacity: .6;
+  appearance: none;
+  cursor: pointer;
+}
+.field input::-webkit-search-cancel-button:hover { opacity: 1; }
+.nothing { padding: 16px 16px 4px; color: var(--text-2); }
+
+.list { padding: 8px; }
+/* As a page, it lines up with the title. */
+.search:not(.inDialog) .field, .search:not(.inDialog) .nothing { padding-right: 0; padding-left: 0; }
+.search:not(.inDialog) .list { margin: 0 -8px; padding: 8px 0; }
+.inDialog .list { max-height: min(440px, calc(100dvh - 240px)); overflow: auto; }
+.group + .group { margin-top: 8px; }
+.heading { padding: 6px 8px; color: var(--text-2); font-size: 12px; font-weight: 600; }
+.item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 8px; border-radius: var(--radius); cursor: pointer; }
+.active { background: var(--press); }
+.icon { display: grid; place-items: center; flex: none; width: 20px; color: var(--text-2); }
+.text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.label, .detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail { color: var(--text-2); font-size: 12px; }
+.done .label { color: var(--text-2); text-decoration: line-through; }
+.aside { display: flex; align-items: center; gap: 6px; max-width: 45%; color: var(--text-faint); font-size: 12px; white-space: nowrap; }
+.aside > svg { flex: none; }
+.project { overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 639px) {
+  .item { min-height: 44px; }
+  .inDialog .list { height: calc(92dvh - 49px); max-height: none; }
+}

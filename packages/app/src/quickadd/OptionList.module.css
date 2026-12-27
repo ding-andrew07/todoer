@@ -1,0 +1,18 @@
+.list { position: relative; max-height: 264px; padding: 6px; overflow: auto; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.option[aria-selected='true'] { background: var(--press); }
+.icon { display: grid; place-items: center; flex: none; width: 20px; color: var(--text-2); }
+.label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hint { flex: none; max-width: 45%; overflow: hidden; color: var(--text-faint); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 639px) {
+  .option { min-height: 44px; }
+}

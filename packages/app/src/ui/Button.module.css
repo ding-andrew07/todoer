@@ -1,0 +1,36 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.button:disabled, .icon:disabled { opacity: .45; }
+
+.primary, .danger { background: var(--accent-fill); color: var(--on-accent); }
+.primary:hover:enabled, .danger:hover:enabled { background: var(--accent-fill-hover); }
+.secondary { background: var(--press); }
+.secondary:hover:enabled { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.quiet { color: var(--text-2); font-weight: 400; padding: 0 8px; }
+.quiet:hover:enabled { background: var(--hover); color: var(--text); }
+
+.icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius);
+  color: var(--text-faint);
+}
+.icon:hover:enabled, .icon[aria-expanded='true'] { background: var(--hover); color: var(--text); }
+.icon[aria-pressed='true'] { color: var(--accent); }
+
+@media (hover: none) {
+  .button { min-width: 44px; min-height: 44px; }
+  /* The tappable area grows without moving anything. */
+  .icon::after { content: ''; position: absolute; inset: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+}

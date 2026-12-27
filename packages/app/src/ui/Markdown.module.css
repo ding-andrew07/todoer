@@ -1,0 +1,7 @@
+.code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+  font: .92em var(--font-mono);
+}
+.link { color: var(--p3); text-decoration: underline; text-underline-offset: 2px; }

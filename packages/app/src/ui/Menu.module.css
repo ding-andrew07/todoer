@@ -1,0 +1,62 @@
+.menu {
+  position: fixed;
+  z-index: var(--z-layer);
+  width: max-content;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--raised-border);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  outline: none;
+}
+
+/* Menus with rows of icon buttons, such as the task menu. */
+.menu:has(.row) { width: 248px; }
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+}
+.item:focus, .item[aria-expanded='true'], .rowItem:focus { background: var(--press); outline: none; }
+.item:disabled { color: var(--text-faint); }
+.itemIcon { display: grid; place-items: center; flex: none; width: 20px; color: var(--text-2); }
+.itemIcon:empty { display: none; }
+.itemLabel { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hint { color: var(--text-faint); font-size: 12px; }
+.arrow { color: var(--text-faint); }
+.danger, .danger .itemIcon { color: var(--danger); }
+
+.divider { height: 1px; margin: 6px 0; background: var(--divider); }
+.heading { padding: 6px 8px 2px; color: var(--text-2); font-size: 12px; font-weight: 600; }
+.row { display: flex; gap: 6px; padding: 2px 4px 4px; }
+.rowItem {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.rowItem[aria-checked='true'] { border-color: var(--text-faint); }
+
+@media (max-width: 639px) {
+  .menu, .menu:has(.row) {
+    inset: auto 0 var(--keyboard, 0px) 0 !important;
+    width: 100%;
+    max-width: none;
+    max-height: calc(85dvh - var(--keyboard, 0px)) !important;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .item { min-height: 44px; }
+  .rowItem { width: 44px; height: 44px; }
+}

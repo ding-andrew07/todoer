@@ -1,0 +1,122 @@
+/* The gutter left of the checkboxes holds the drag handle and the fold arrow. It lies inside each row's
+   box, because rows out of sight are contained and would cut off anything outside of it. */
+.list { --gutter: 48px; position: relative; }
+.list ul { margin-left: calc(-1 * var(--gutter)); }
+
+.titled { margin-top: 44px; }
+.group.titled:first-child { margin-top: 0; }
+.head { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid var(--divider); }
+.head h2 { overflow-wrap: anywhere; font-size: 14px; font-weight: 700; }
+.head .fold { left: -26px; top: 6px; }
+.count { color: var(--text-faint); font-size: 12px; }
+.more { margin-left: auto; }
+
+.row {
+  position: relative;
+  padding-left: calc(var(--gutter) + 28px * var(--depth));
+  outline-offset: -2px;
+  scroll-margin-block: 12px 88px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+.row::after { content: ''; position: absolute; right: 0; bottom: 0; left: calc(var(--gutter) + 28px * var(--depth)); height: 1px; background: var(--divider); }
+/* The divider and the buttons are painted above the outline and would cut it. */
+.row:focus-visible { border-radius: var(--radius); }
+.row:focus-visible::after { display: none; }
+.row:focus-visible .actions { clip-path: inset(0 2px 0 0); }
+.long .row { content-visibility: auto; contain-intrinsic-block-size: auto 43px; }
+/* A reminder is a pinned note: a panel of its own instead of a line below it. */
+.row[data-reminder] { padding-right: 10px; }
+.row[data-reminder]::before { content: ''; position: absolute; inset: 2px 0 2px calc(var(--gutter) + 28px * var(--depth) - 10px); border-radius: var(--radius-large); background: var(--reminder-tint); }
+.row[data-reminder]::after { display: none; }
+.row[data-selected]::before { content: ''; position: absolute; inset: 0 0 1px calc(var(--gutter) + 28px * var(--depth) - 6px); border-radius: var(--radius); background: var(--selected); }
+.row[data-selected] { --text-faint: var(--text-2); }
+.row[data-moving] { opacity: .35; }
+
+.slide { position: relative; display: flex; gap: 9px; min-height: 43px; padding: 11px 0 12px; }
+.main { flex: 1; min-width: 0; }
+.check { margin-top: 1px; }
+
+.log .slide > * { flex: 1; min-width: 0; }
+
+.handle, .fold { position: absolute; display: grid; place-items: center; height: 24px; color: var(--text-faint); }
+.handle { top: 9px; left: -46px; width: 20px; opacity: 0; cursor: grab; }
+.row[data-current] .handle { opacity: 1; }
+.fold { top: 9px; left: -26px; width: 22px; border-radius: var(--radius); }
+.fold:hover { background: var(--hover); color: var(--text); }
+.fold svg { transition: rotate .22s cubic-bezier(.2, 0, 0, 1); }
+.unfolded svg { rotate: 90deg; }
+
+.actions { position: absolute; top: 7px; right: 0; display: flex; gap: 2px; padding-left: 8px; background: var(--page); }
+.actions.inline { position: static; margin: -4px 0; }
+.row[data-reminder] .actions { background: var(--reminder-tint); }
+.row[data-selected] .actions { background: var(--selected); }
+
+.row[data-leaving], .row[data-entering] { display: grid; grid-template-rows: 1fr; }
+.row[data-leaving] { pointer-events: none; }
+.row[data-leaving='done'] { animation: leave .3s ease-in forwards; }
+.row[data-leaving='done'] .slide { min-height: 0; overflow: hidden; animation: squeeze .3s ease-in forwards; }
+.row[data-leaving='done'] .main { color: var(--text-faint); text-decoration: line-through; }
+@keyframes leave { 40% { grid-template-rows: 1fr; opacity: .8; } to { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes squeeze { 40% { padding-block: 11px 12px; } to { padding-block: 0; } }
+
+/* Subtasks slide out from below their parent, and back. */
+.row[data-leaving='fold'] { animation: fold .22s cubic-bezier(.2, 0, 0, 1) forwards; }
+.row[data-entering] { animation: fold .22s cubic-bezier(.2, 0, 0, 1) reverse; }
+.row[data-leaving='fold'] .slide, .row[data-entering] .slide { min-height: 0; overflow: hidden; }
+.row[data-leaving='fold'] .slide { animation: flatten .22s cubic-bezier(.2, 0, 0, 1) forwards; }
+.row[data-entering] .slide { animation: flatten .22s cubic-bezier(.2, 0, 0, 1) reverse; }
+@keyframes fold { to { grid-template-rows: 0fr; } }
+@keyframes flatten { to { padding-block: 0; opacity: 0; } }
+
+.editor { margin: 8px 0; padding-left: calc(var(--gutter) + 28px * var(--depth)); }
+.add { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; color: var(--text-faint); }
+.add svg { color: var(--accent); }
+.add:hover { color: var(--accent); }
+
+.cards { --gutter: 0px; }
+.cards .row { padding: 0 12px; border: 1px solid var(--raised-border); border-radius: var(--radius-large); background: var(--raised); }
+/* A finger that starts on a card can also scroll the board sideways. */
+.cards .row { touch-action: pan-x pan-y; }
+.cards .row::after { display: none; }
+/* A card is the row of a task and those of its subtasks, joined into one box. */
+.cards ul > li:not(:first-child, [aria-level]), .cards .row[aria-level='1']:not(:first-child) { margin-top: 10px; }
+.cards .row:not([aria-level='1']) { padding-left: calc(12px + 20px * var(--depth)); }
+.cards .row + .row:not([aria-level='1']) { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.cards .row:has(+ .row:not([aria-level='1'])) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.cards .row[data-reminder] { border-color: color-mix(in srgb, var(--reminder) 35%, transparent); background: var(--reminder-tint); }
+.cards .row[data-reminder]::before { display: none; }
+.cards .row[data-reminder] .actions { background: var(--reminder-tint); }
+.cards .row[data-selected] { background: var(--selected); }
+.cards .row[data-selected]::before { display: none; }
+.cards .row[data-selected] .actions { background: var(--selected); }
+/* Letting go here makes the dragged task a subtask of this one. */
+.cards .row[data-task-over] { background: color-mix(in srgb, var(--accent) 16%, var(--raised)); box-shadow: inset 0 0 0 2px var(--accent); }
+.cards .slide { min-height: 0; padding: 12px 0; }
+.cards .row:not([aria-level='1']) .slide { padding: 5px 0 6px; }
+.cards .row:not([aria-level='1']):not(:has(+ .row:not([aria-level='1']))) .slide { padding-bottom: 12px; }
+.cards .handle { display: none; }
+.cards .actions { background: var(--raised); }
+.cards .editor { margin: 0; padding: 0; }
+
+@media (hover: none), (max-width: 639px) {
+  .list { --gutter: 16px; }
+  .cards { --gutter: 0px; }
+  .fold { right: 0; left: auto; width: 44px; height: 44px; top: 0; }
+  .head { min-height: 44px; }
+  .head .fold { top: 0; right: 0; left: auto; }
+  .head .more { margin-right: 52px; }
+  .row:has(.slide > .fold) .main { padding-right: 44px; }
+  /* Buttons take that place in some lists. The subtask count does the same there. */
+  .row:has(.actions.inline) .slide > .fold { display: none; }
+  .row:has(.actions.inline) .main { padding-right: 0; }
+  .actions.inline { gap: 16px; padding: 0 8px 0 4px; background: none; }
+  .add { min-height: 44px; }
+  .row[data-swipe] { overflow: hidden; }
+  .row[data-swipe]::before { display: none; }
+  .row[data-swipe='complete'] { background: var(--date-today); }
+  .row[data-swipe='date'] { background: var(--date-tomorrow); }
+  .row[data-swipe] .slide { background: var(--page); }
+}

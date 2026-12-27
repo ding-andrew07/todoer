@@ -1,0 +1,4 @@
+.confirm { gap: 12px; padding: 20px; }
+.confirm h2 { font-size: 16px; line-height: 24px; }
+.confirm p { color: var(--text-2); overflow-wrap: anywhere; }
+.buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }

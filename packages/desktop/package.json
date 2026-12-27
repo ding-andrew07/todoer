@@ -1,0 +1,19 @@
+{
+  "name": "@todoer/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.mjs",
+  "scripts": {
+    "desktop": "node scripts/build.ts && electron .",
+    "dev": "node scripts/dev.ts",
+    "desktop:build": "node scripts/build.ts --package",
+    "desktop:install": "node scripts/build.ts --install",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. packages/desktop",
+    "e2e": "playwright test --config tests/playwright.config.ts"
+  },
+  "devDependencies": {
+    "resedit": "^3.1.1"
+  }
+}

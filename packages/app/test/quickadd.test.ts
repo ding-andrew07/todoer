@@ -1,0 +1,217 @@
+import { describe, expect, it } from 'vitest';
+import * as fc from 'fast-check';
+import { applyPatches, ClockSource, emptyState, execute, nextDue, parseDue } from '@todoer/core';
+import type { Command, Now, State } from '@todoer/core';
+import {
+  addCommand, choose, clear, cut, draftOf, dueFields, editCommands, editText, ignore, newDraft, removeAlert, resolve,
+} from '../src/quickadd/draft.ts';
+import type { Draft } from '../src/quickadd/draft.ts';
+import { placeOptions } from '../src/quickadd/MovePicker.tsx';
+import {
+  addMonth, alertLabel, dueOn, monthDays, onBaseDay, readTime, repeatChoices, setDay, setTime, shortDay,
+} from '../src/quickadd/when.ts';
+
+const now: Now = { date: '2026-03-11', time: '10:00' }; // a Wednesday
+const clock = new ClockSource('test', () => 1_000);
+let ids = 0;
+const newId = (): string => `n${++ids}`;
+const ctx = { now, nowIso: '2026-03-11T14:00:00.000Z', clock, newId };
+const run = (state: State, ...commands: Command[]): State =>
+  applyPatches(state, execute(state, { type: 'batch', commands }, ctx).patches);
+
+const state = run(emptyState(),
+  { type: 'project.add', id: 'inbox', name: 'Inbox', isInbox: true },
+  { type: 'project.add', id: 'work', name: 'Work' },
+  { type: 'project.add', id: 'home', name: 'Home' },
+  { type: 'section.add', id: 'calls', projectId: 'work', name: 'Calls' },
+  { type: 'section.add', id: 'mail', projectId: 'work', name: 'Mail' },
+  { type: 'task.add', id: 'monday', title: 'Read Monday report', projectId: 'work', due: dueOn('2026-03-20') },
+  { type: 'task.add', id: 'timed', title: 'Timed', projectId: 'work', due: dueOn('2026-03-20', '09:00') },
+);
+const typed = (text: string, start: Parameters<typeof newDraft>[0] = {}): Draft => editText(newDraft(start, state), text, text.length);
+const read = (draft: Draft) => resolve(draft, state, now);
+
+describe('values', () => {
+  it('text beats the starting values', () => {
+    const r = read(typed('Call mom friday p2 #Work /Calls', { due: dueOn('2026-03-11'), priority: 3, projectId: 'home' }));
+    expect(r).toMatchObject({ title: 'Call mom', priority: 2, due: { date: '2026-03-13' }, place: { projectId: 'work', sectionId: 'calls' } });
+  });
+
+  it('a chosen value beats the text and takes its words out', () => {
+    const draft = choose(typed('Call mom tomorrow p1 5pm'), 'due', dueOn('2026-03-20'), state, now);
+    expect(draft.text).toBe('Call mom p1');
+    expect(read(draft)).toMatchObject({ title: 'Call mom', priority: 1, due: { date: '2026-03-20' } });
+    const more = editText(draft, 'Call mom p1 friday', 18);
+    expect(read(more)).toMatchObject({ title: 'Call mom friday', due: { date: '2026-03-20' } });
+    expect(read(more).tokens.map((t) => t.kind)).toEqual(['priority']);
+  });
+
+  it('a chosen project can be narrowed down by a typed section only', () => {
+    const place = { projectId: 'work', sectionId: null, parentId: null };
+    const draft = choose(typed('Ring #Home'), 'place', place, state, now);
+    expect(draft.text).toBe('Ring');
+    expect(read(editText(draft, 'Ring /Calls', 11))).toMatchObject({ title: 'Ring', place: { projectId: 'work', sectionId: 'calls' } });
+    expect(read(editText(draft, 'Ring #Home', 10))).toMatchObject({ title: 'Ring #Home', place });
+  });
+
+  it('removing a chip keeps the words, also when an earlier date could take over', () => {
+    const draft = clear(typed('From monday or friday'), 'due', state, now);
+    expect(read(draft)).toMatchObject({ title: 'From monday or friday', due: null, tokens: [] });
+    expect(read(editText(draft, `${draft.text} on mar 20`, 31)).due?.date).toBe('2026-03-20');
+  });
+
+  it('a time alone goes to the day of the list', () => {
+    expect(read(typed('Dinner 7pm', { due: dueOn('2026-03-20') })).due?.date).toBe('2026-03-20T19:00');
+    expect(read(typed('Dinner today 7pm', { due: dueOn('2026-03-20') })).due?.date).toBe('2026-03-11T19:00');
+  });
+
+  it('keeps the section when its own project is typed, and survives a deleted place', () => {
+    const draft = typed('Ring #Work', { sectionId: 'calls' });
+    expect(read(draft).place).toEqual({ projectId: 'work', sectionId: 'calls', parentId: null });
+    expect(resolve(draft, run(state, { type: 'project.delete', id: 'work' }), now).place.projectId).toBe('inbox');
+  });
+});
+
+describe('alerts', () => {
+  it('a time brings one 30 minutes before, until it is removed', () => {
+    const draft = typed('Call at 3pm');
+    const { alerts } = read(draft);
+    expect(alerts).toEqual([{ type: 'relative', minutesBefore: 30 }]);
+    expect(read(removeAlert(draft, alerts[0]!, state, now)).alerts).toEqual([]);
+    expect(read(typed('Call today')).alerts).toEqual([]);
+  });
+
+  it('removes just the one alert that was typed', () => {
+    const draft = typed('Call 3pm !10 min before !1 h before');
+    const after = removeAlert(draft, { type: 'relative', minutesBefore: 10 }, state, now);
+    expect(read(after)).toMatchObject({ title: 'Call !10 min before', alerts: [{ minutesBefore: 60 }] });
+  });
+
+  it('gives every alert an id when saving', () => {
+    const c = addCommand(typed('Call 3pm !10 min before !friday 9am'), state, now, { id: 'x', newId });
+    expect(c).toMatchObject({ alerts: [{ id: expect.any(String) }, { id: expect.any(String), at: '2026-03-13T09:00' }] });
+  });
+
+  it('dueFields follows the time', () => {
+    expect(dueFields({ due: null, alerts: [] }, dueOn('2026-03-20', '09:00'), newId).alerts).toHaveLength(1);
+    expect(dueFields({ due: dueOn('2026-03-20', '09:00'), alerts: [] }, dueOn('2026-03-21', '09:00'), newId)).not.toHaveProperty('alerts');
+    expect(dueFields({ due: dueOn('2026-03-20', '09:00'), alerts: [{ id: 'a', type: 'relative', minutesBefore: 5 }] }, null, newId).alerts).toEqual([]);
+  });
+});
+
+describe('editing a task', () => {
+  const open = (id: string): Draft => draftOf(state.tasks.get(id)!, state, now);
+  const commands = (draft: Draft, id: string): Command[] => editCommands(draft, open(id), id, state, now, newId);
+
+  it('does not recognize words of the stored title, and saves only changes', () => {
+    const draft = open('monday');
+    expect(read(draft)).toMatchObject({ title: 'Read Monday report', tokens: [], due: { date: '2026-03-20' } });
+    expect(commands(draft, 'monday')).toEqual([]);
+    expect(commands(editText(draft, 'Read Monday report p1', 21), 'monday'))
+      .toEqual([{ type: 'task.update', id: 'monday', fields: { priority: 1 } }]);
+    expect(commands(choose(draft, 'place', { projectId: 'home', sectionId: null, parentId: null }, state, now), 'monday'))
+      .toMatchObject([{ type: 'task.move', projectId: 'home' }]);
+  });
+
+  it('a reminder has no date, and gets it back when it is a task again', () => {
+    const kept = { ...open('monday'), reminder: true };
+    const typing = editText(kept, 'Read Monday report tomorrow', 27);
+    expect(read(typing)).toMatchObject({ title: 'Read Monday report tomorrow', due: null });
+    expect(commands(kept, 'monday')).toEqual([
+      { type: 'task.setReminder', id: 'monday', reminder: true }, { type: 'task.update', id: 'monday', fields: { due: null } },
+    ]);
+    expect(read({ ...typing, reminder: false })).toMatchObject({ title: 'Read Monday report', due: { date: '2026-03-12' } });
+  });
+
+  it('does not bring back an alert that was removed earlier', () => {
+    expect(read(open('timed')).alerts).toEqual([]);
+    expect(read(editText(open('monday'), 'Read Monday report 3pm', 22))).toMatchObject({
+      due: { date: '2026-03-20T15:00' }, alerts: [{ minutesBefore: 30 }],
+    });
+  });
+});
+
+describe('text ranges', () => {
+  it('ignored words move along and are read again once edited', () => {
+    const draft = ignore(typed('Plan tomorrow'), { start: 5, end: 13 });
+    expect(read(draft).due).toBeNull();
+    const moved = editText(draft, 'Really plan tomorrow', 11);
+    expect(read(moved)).toMatchObject({ title: 'Really plan tomorrow', due: null });
+    expect(read(editText(moved, 'Really plan monday', 18)).due?.date).toBe('2026-03-16');
+  });
+
+  it('follow their words through any edit elsewhere', () => fc.assert(fc.property(
+    fc.stringMatching(/^[ab ]{0,8}$/), fc.stringMatching(/^[ab ]{0,8}$/), fc.nat(8), fc.nat(8), fc.stringMatching(/^[ab ]{0,4}$/), fc.boolean(),
+    (left, right, i, j, insert, inLeft) => {
+      const draft = ignore({ ...typed(`${left}XYZ${right}`) }, { start: left.length, end: left.length + 3 });
+      const side = inLeft ? left : right;
+      const [from, to] = [Math.min(i, j, side.length), Math.min(Math.max(i, j), side.length)];
+      const next = side.slice(0, from) + insert + side.slice(to);
+      const text = inLeft ? `${next}XYZ${right}` : `${left}XYZ${next}`;
+      const after = editText(draft, text, (inLeft ? 0 : left.length + 3) + from + insert.length);
+      expect(after.ignored.map((r) => text.slice(r.start, r.end))).toEqual(['XYZ']);
+    },
+  )));
+
+  it('cut takes one space along', () => {
+    expect(cut(typed('a xx b'), [{ start: 2, end: 4 }]).text).toBe('a b');
+    expect(cut(typed('a xx'), [{ start: 2, end: 4 }]).text).toBe('a');
+    expect(cut(typed('xx a'), [{ start: 0, end: 2 }]).text).toBe('a');
+  });
+});
+
+describe('dates', () => {
+  it('writes dates that core reads back the same', () => {
+    for (const due of [dueOn('2026-03-20'), dueOn('2026-03-20', '15:30')]) expect(parseDue(due.string, now)).toEqual(due);
+  });
+
+  it('another day keeps the time and the rule', () => {
+    expect(setDay(dueOn('2026-03-20', '15:30'), '2026-03-22').date).toBe('2026-03-22T15:30');
+    const weekly = parseDue('every friday at 3pm', now)!;
+    expect(setDay(weekly, '2026-03-14')).toEqual({ ...weekly, date: '2026-03-14T15:00' });
+  });
+
+  it.each([
+    ['every friday', 'every friday at 17:00'],
+    ['every friday at 3pm', 'every friday at 17:00'],
+    ['every day 9:30am', 'every day at 17:00'],
+    ['every morning', 'every day at 17:00'],
+    ['every 15th at 9', 'every 15th at 17:00'],
+    ['every fri at 3pm ending 2026-05-01', 'every fri at 17:00 ending 2026-05-01'],
+    ['every mar 14 at noon', 'every mar 14 at 17:00'],
+    ['every! 3 days', 'every! 3 days at 17:00'],
+  ])('another time for "%s"', (rule, wanted) => {
+    const due = parseDue(rule, now)!;
+    const changed = setTime(due, '17:00', now);
+    expect(changed).toEqual({ date: `${due.date.slice(0, 10)}T17:00`, string: wanted, recurring: true });
+    expect(nextDue(changed, now)?.date).toMatch(/T17:00$/);
+    expect(setTime(changed, null, now).date).toHaveLength(10);
+  });
+
+  it('a lone time joins a repeating rule', () => {
+    expect(onBaseDay(parseDue('5pm', now)!, parseDue('every friday', now), now)).toMatchObject({ recurring: true, date: '2026-03-13T17:00' });
+  });
+
+  it('repeat choices start on the chosen day', () => {
+    const choices = repeatChoices(dueOn('2026-03-20', '15:00'), now);
+    expect(choices.map((c) => c.due.date)).toEqual(Array(5).fill('2026-03-20T15:00'));
+    expect(choices.map((c) => c.label)).toContain('Every month on the 20th');
+    for (const day of ['2026-03-01', '2026-03-22', '2026-03-31', '2028-02-29']) expect(repeatChoices(dueOn(day), now)).toHaveLength(5);
+  });
+
+  it('months, times and labels', () => {
+    expect(addMonth('2026-01', -1)).toBe('2025-12');
+    expect(monthDays('2026-03').slice(0, 2)).toEqual(['2026-03-01', '2026-03-02']);
+    expect(monthDays('2026-04')[0]).toBe('2026-03-29');
+    expect(monthDays('2026-03', 1)[0]).toBe('2026-02-23');
+    expect([readTime('3pm', now), readTime('15:30', now), readTime('soon', now)]).toEqual(['15:00', '15:30', null]);
+    expect([0, 30, 60, 120, 90, 1440, 10080].map((minutesBefore) => alertLabel({ type: 'relative', minutesBefore }, now)))
+      .toEqual(['At time of task', '30 min before', '1 hour before', '2 hours before', '90 min before', '1 day before', '1 week before']);
+    expect(shortDay('2026-03-23', now.date)).toBe('Mon Mar 23');
+  });
+});
+
+it('places: the Inbox first, sections under their project, words found in either name', () => {
+  expect(placeOptions(state).map((o) => o.label)).toEqual(['Inbox', 'Work', 'Calls', 'Mail', 'Home']);
+  expect(placeOptions(state, 'work/ca').map((o) => o.label)).toEqual(['Calls']);
+});

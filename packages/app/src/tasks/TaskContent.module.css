@@ -1,0 +1,45 @@
+.title { overflow-wrap: anywhere; }
+.finished { color: var(--text-faint); text-decoration: line-through; }
+.note { overflow: hidden; color: var(--text-2); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; min-height: 15px; color: var(--text-faint); font-size: 12px; line-height: 15px; }
+.item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.item svg { flex: none; }
+.meta:has(> .fold) { margin-top: 3px; }
+.fold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 19px;
+  margin: -2px 0 -2px -6px;
+  padding: 0 4px 0 6px;
+  border-radius: 10px;
+  background: var(--hover);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  transition: background .15s, color .15s;
+}
+.fold:hover { background: var(--press); color: var(--text); }
+.fold:active { scale: .96; }
+.fold svg { flex: none; }
+.fold svg:nth-of-type(2):not(.arrow) { margin-left: 5px; }
+/* A larger target than the pill itself. */
+.fold::after { content: ''; position: absolute; inset: -4px -2px; }
+.arrow { transition: rotate .22s cubic-bezier(.2, 0, 0, 1); }
+.fold[aria-expanded='true'] .arrow { rotate: 90deg; }
+@media (hover: none) {
+  /* Clear of the checkbox to the left and of the next row. */
+  .fold::after { inset: -18px 0 -10px 10px; }
+}
+.contact { min-width: 0; }
+.person { min-width: 0; color: var(--text-2); }
+.person > span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.project { min-width: 0; margin-left: auto; color: var(--text-2); }
+.project > span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+
+.today { color: var(--date-today); }
+.tomorrow { color: var(--date-tomorrow); }
+.week { color: var(--date-week); }
+.later { color: var(--date-later); }
+.overdue { color: var(--date-overdue); }
+.deadline { color: var(--date-deadline); }

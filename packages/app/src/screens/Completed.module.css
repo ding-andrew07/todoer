@@ -1,0 +1,37 @@
+.goals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--divider); border-radius: var(--radius-large); }
+.card h2 { color: var(--text-2); font-size: 14px; font-weight: 600; }
+.card strong { font-size: 22px; line-height: 28px; }
+.meter { height: 6px; overflow: hidden; border-radius: 3px; background: var(--press); }
+.meter div { height: 100%; border-radius: 3px; background: var(--accent-fill); }
+.met div { background: var(--date-today); }
+.streak { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--text-2); font-size: 12px; }
+.streak svg { margin-right: -8px; }
+.streak span { white-space: nowrap; }
+.streak span + span { color: var(--text-faint); }
+.edit { grid-column: 1 / -1; justify-self: end; color: var(--text-faint); }
+
+.empty { color: var(--text-2); }
+.day { margin-bottom: 32px; }
+.day h2 { padding-bottom: 8px; border-bottom: 1px solid var(--divider); font-size: 14px; }
+.count { margin-left: 4px; color: var(--text-faint); font-weight: 400; }
+
+.row { display: flex; align-items: center; gap: 9px; min-height: 43px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+.mark { flex: none; width: 18px; color: var(--text-faint); }
+.title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.open { max-width: 100%; }
+.open:hover { text-decoration: underline; }
+.project { display: flex; align-items: center; gap: 4px; max-width: 200px; color: var(--text-faint); font-size: 12px; text-decoration: none; }
+.project:hover { color: var(--text-2); }
+.project span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project svg { flex: none; }
+.time { width: 60px; color: var(--text-faint); font-size: 12px; text-align: right; white-space: nowrap; }
+.more { align-self: center; }
+
+@media (max-width: 639px) {
+  .row { padding: 4px 0; }
+  .open { width: 100%; min-height: 44px; }
+  .project { justify-content: center; min-width: 44px; min-height: 44px; }
+  .time { width: 54px; }
+  .project span { display: none; }
+}

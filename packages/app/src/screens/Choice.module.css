@@ -1,0 +1,25 @@
+.group { display: flex; flex-wrap: wrap; gap: 8px; }
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--raised-border);
+  border-radius: var(--radius);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.option:hover { background: var(--hover); }
+.option[aria-checked='true'] { border-color: var(--accent); color: var(--text); }
+
+.compact { gap: 4px; }
+.compact .option { flex: none; width: 32px; min-height: 32px; padding: 0; border-color: transparent; }
+.compact .option[aria-checked='true'] { border-color: var(--text-faint); background: var(--press); }
+
+@media (hover: none) {
+  .option { min-height: 44px; }
+  .compact .option { width: 44px; min-height: 44px; }
+}

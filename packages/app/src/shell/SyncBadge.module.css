@@ -1,0 +1,7 @@
+.badge { display: flex; gap: 8px; flex: none; margin: 0 12px; padding: 8px; border-radius: var(--radius); background: var(--hover); color: var(--text-2); font-size: 12px; line-height: 16px; }
+.badge svg { flex: none; }
+.badge:hover { background: var(--press); }
+
+@media (hover: none) {
+  .badge { align-items: center; min-height: 44px; margin: 8px 12px; }
+}

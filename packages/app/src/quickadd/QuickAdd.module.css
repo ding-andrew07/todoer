@@ -1,0 +1,64 @@
+.form { display: flex; flex-direction: column; min-width: 0; }
+.inline { border: 1px solid var(--raised-border); border-radius: var(--radius-large); background: var(--raised); }
+.inline:focus-within { border-color: var(--text-faint); }
+
+.texts { padding: 12px 14px 8px; }
+.description { display: grid; max-height: 200px; margin-top: 4px; overflow: hidden; }
+.description > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-height: 200px;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  font: 14px/20px var(--font);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.description > div { overflow: hidden; visibility: hidden; }
+.description > textarea { width: 100%; height: 100%; overflow: auto; background: none; color: var(--text-2); outline: none; resize: none; }
+
+.bar { display: flex; align-items: flex-end; gap: 8px; padding: 6px 10px 10px; }
+.chips { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.buttons { display: flex; flex: none; align-items: center; gap: 6px; }
+
+.chip {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: 28px;
+  border: 1px solid var(--raised-border);
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: 13px;
+}
+.chip > button:first-child, .plain { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 8px; border-radius: 5px; }
+.chip > button:hover { background: var(--hover); }
+.chip svg { flex: none; }
+.chip > button > span, .plain > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unset { color: var(--text-faint); }
+.chip > .remove { display: grid; place-items: center; flex: none; width: 24px; margin-left: -4px; border-radius: 5px; color: var(--text-faint); }
+.chip > .remove:hover { color: var(--text); }
+
+.submit {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+.submit:hover:enabled { background: var(--accent-fill-hover); }
+.submit:disabled { opacity: .45; }
+
+@media (max-width: 639px) {
+  /* Less than 16px makes phones zoom in on the field. */
+  .texts { padding: 6px 14px 4px; }
+  .description { margin-top: 0; }
+  .description > * { min-height: 44px; padding: 11px 0; font-size: 16px; line-height: 22px; }
+  .chip { min-height: 46px; }
+  .chip > button:first-child { min-width: 44px; }
+  .chip > .remove { width: 44px; }
+  .submit { width: 44px; height: 44px; }
+}

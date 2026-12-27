@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+release/
+out/
+research/private/
+*.sqlite*
+/data/
+
+.vitest/
+test-results/
+playwright-report/

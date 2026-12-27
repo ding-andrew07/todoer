@@ -1,0 +1,38 @@
+.box { display: grid; }
+/* Both must break lines alike, so everything that affects text layout is set for both. */
+.copy, .field {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  font: 500 16px/24px var(--font);
+  letter-spacing: normal;
+  overflow-wrap: break-word;
+  tab-size: 4;
+  text-align: start;
+  white-space: pre-wrap;
+  word-break: normal;
+}
+.copy { color: transparent; pointer-events: none; user-select: none; }
+.field {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: none;
+  outline: none;
+  resize: none;
+}
+.mark {
+  border-radius: 3px;
+  background: var(--recognized);
+  box-shadow: 0 0 0 1px var(--recognized);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: transparent;
+}
+
+@media (max-width: 639px) {
+  .copy, .field { padding: 10px 0; }
+}

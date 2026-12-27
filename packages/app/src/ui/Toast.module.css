@@ -1,0 +1,39 @@
+.host {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(420px, calc(100vw - 32px));
+  min-height: 44px;
+  padding: 6px 8px 6px 16px;
+  border-radius: var(--radius-large);
+  background: var(--toast);
+  color: #fff;
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  animation: rise .16s ease-out;
+}
+.message { overflow: hidden; text-overflow: ellipsis; }
+.action { padding: 4px 6px; border-radius: var(--radius); color: #ff9a91; font-weight: 600; }
+.action:hover { background: rgb(255 255 255 / .08); }
+.close, .close:hover:enabled { color: #ccc; }
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+
+@media (max-width: 639px) {
+  /* Above the round add button. */
+  .host { right: 12px; bottom: max(138px + env(safe-area-inset-bottom), var(--keyboard, 0px) + 12px); left: 12px; align-items: stretch; }
+  /* A sheet has its fields and buttons at the bottom. */
+  body:has([aria-modal='true'], [data-backdrop]) .host { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+  .toast { max-width: none; }
+  .message { flex: 1; }
+}

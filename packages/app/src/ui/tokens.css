@@ -1,0 +1,161 @@
+/* Dark is the default; the light values are the same hues with at least 4.5:1 contrast as text. */
+:root {
+  color-scheme: dark;
+  --page: #1f1f1f;
+  --sidebar: #262626;
+  --raised: #282828;
+  --raised-border: #3d3d3d;
+  --toast: #3d3d3d;
+  --text: #fff;
+  --text-2: #ccc;
+  --text-faint: #808080;
+  --divider: #3d3d3d;
+  --hover: rgb(255 255 255 / .05);
+  --press: rgb(255 255 255 / .09);
+  --accent: #e26a60;
+  --accent-fill: #d1453b;
+  --accent-fill-hover: #b9382f;
+  --on-accent: #fff;
+  --active: #472525;
+  --active-text: #e26a60;
+  --selected: #28384a;
+  --recognized: #5c2b28;
+  --danger: #ff7066;
+  --focus: #5297ff;
+  --backdrop: rgb(0 0 0 / .5);
+  --shadow: 0 8px 28px rgb(0 0 0 / .45);
+
+  --p1: #ff7066;
+  --p2: #ff9a14;
+  --p3: #5297ff;
+  --p4: #999;
+  --p1-fill: #7d3a37;
+  --p2-fill: #7a4d12;
+  --p3-fill: #23457d;
+  --p4-fill: #333;
+  --on-fill: #fff;
+
+  /* Tasks kept as reminders. Calm, and unlike any priority or date. */
+  --reminder: #4fc1b6;
+  --reminder-tint: color-mix(in srgb, var(--reminder) 11%, var(--page));
+  --reminder-fill: #1f5752;
+
+  --date-today: #25b84c;
+  --date-tomorrow: #ff9a14;
+  --date-week: #a970ff;
+  --date-later: #999;
+  --date-overdue: #ff7066;
+  --date-deadline: #a970ff;
+
+  /* Tasks finished in a day, from none to many. One hue in even steps, and 1 is at least 2:1 against the page. */
+  --activity-0: #2d2d2d;
+  --activity-1: #22663a;
+  --activity-2: #25883f;
+  --activity-3: #2bb04c;
+  --activity-4: #74e08c;
+
+  --project-berry_red: #e05a9c;
+  --project-red: #e8564c;
+  --project-orange: #ff9933;
+  --project-yellow: #fad000;
+  --project-olive_green: #afb83b;
+  --project-lime_green: #7ecc49;
+  --project-green: #35a948;
+  --project-mint_green: #6accbc;
+  --project-teal: #1f9dbd;
+  --project-sky_blue: #14aaf5;
+  --project-light_blue: #96c3eb;
+  --project-blue: #5a86ff;
+  --project-grape: #9666ff;
+  --project-violet: #bb57f0;
+  --project-lavender: #eb96eb;
+  --project-magenta: #e05194;
+  --project-salmon: #ff8d85;
+  --project-charcoal: #909090;
+  --project-grey: #b8b8b8;
+  --project-taupe: #ccac93;
+
+  --radius: 6px;
+  --radius-large: 10px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+
+  /* Things that float, from back to front. Layers opened later lie above earlier ones by DOM order. */
+  --z-drawer: 10;
+  --z-layer: 100;
+  --z-toast: 200;
+  --z-tooltip: 300;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #fff;
+  --sidebar: #fcfaf8;
+  --raised: #fff;
+  --raised-border: #ddd;
+  --toast: #333;
+  --text: #202020;
+  --text-2: #505050;
+  --text-faint: #6e6e6e;
+  --divider: #eee;
+  --hover: rgb(0 0 0 / .045);
+  --press: rgb(0 0 0 / .08);
+  --accent: #b8392f;
+  --accent-fill: #d1453b;
+  --active: #ffefe5;
+  --active-text: #a5342a;
+  --selected: #e3eefc;
+  --recognized: #ffd9d4;
+  --danger: #c0342a;
+  --focus: #1f6fe0;
+  --backdrop: rgb(0 0 0 / .4);
+  --shadow: 0 8px 28px rgb(0 0 0 / .16);
+
+  --p1: #cc392e;
+  /* Only drawn as rings and flags, so 3:1 is enough and it still looks orange. */
+  --p2: #b85c00;
+  --p3: #1f66cc;
+  --p4: #707070;
+  --p1-fill: #ffdcd8;
+  --p2-fill: #ffe6c2;
+  --p3-fill: #d9e7ff;
+  --p4-fill: #ececec;
+  --on-fill: #202020;
+
+  --reminder: #0f7a72;
+  --reminder-fill: #cdeeea;
+
+  --date-today: #177a35;
+  --date-tomorrow: #a65a00;
+  --date-week: #7a3fd4;
+  --date-later: #6e6e6e;
+  --date-overdue: #c0342a;
+  --date-deadline: #7a3fd4;
+
+  --activity-0: #ebedf0;
+  --activity-1: #70bf85;
+  --activity-2: #40a05b;
+  --activity-3: #20803b;
+  --activity-4: #0f5526;
+
+  --project-berry_red: #b8256f;
+  --project-red: #cf3a30;
+  --project-orange: #c76a08;
+  --project-yellow: #9c7e00;
+  --project-olive_green: #7c8415;
+  --project-lime_green: #4f8f21;
+  --project-green: #299438;
+  --project-mint_green: #2c8f7f;
+  --project-teal: #158fad;
+  --project-sky_blue: #0c83c0;
+  --project-light_blue: #4a85b8;
+  --project-blue: #4073ff;
+  --project-grape: #7b3ff0;
+  --project-violet: #af38eb;
+  --project-lavender: #b94fb9;
+  --project-magenta: #d23f83;
+  --project-salmon: #d3574e;
+  --project-charcoal: #666;
+  --project-grey: #808080;
+  --project-taupe: #96704f;
+}
