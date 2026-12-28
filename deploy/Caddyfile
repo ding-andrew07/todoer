@@ -1,5 +1,14 @@
+# Without HTTP/3: it runs over UDP, which some networks drop after a while, and the phone then seems offline.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
 # Caddy gets and renews the certificate by itself, and sends http visitors to https.
 {$TODOER_DOMAIN} {
 	header Strict-Transport-Security "max-age=31536000"
+	# Browsers that used HTTP/3 here before should forget it.
+	header Alt-Svc "clear"
 	reverse_proxy todoer:8420
 }

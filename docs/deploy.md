@@ -73,7 +73,7 @@ Close everything except SSH and the web:
 ```bash
 sudo ufw allow OpenSSH
 sudo ufw allow 80/tcp
-sudo ufw allow 443
+sudo ufw allow 443/tcp
 sudo ufw enable
 ```
 
