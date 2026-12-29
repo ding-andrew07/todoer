@@ -3,7 +3,7 @@ import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { AlarmClock, Calendar, ChevronDown, ChevronUp, Ellipsis, Pin, Repeat, Target, X } from 'lucide-react';
 import { contactsOf, isPerson, liveParent, locate, takePriorityMark } from '@todoer/core';
 import type { Id, Section, State, Task, TaskFields } from '@todoer/core';
-import { client, useAppState, useToday } from '../data/index.ts';
+import { client, useAppState, useNow } from '../data/index.ts';
 import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../data/limits.ts';
 import { isReminder, REMINDERS } from '../features.ts';
 import { Avatar } from '../people/Avatar.tsx';
@@ -19,7 +19,7 @@ import { useLayerId } from '../ui/layers.tsx';
 import { Field } from './Field.tsx';
 import { subtaskNodes } from './rows.ts';
 import { pickAlerts, pickDeadline, pickDue, pickPlace, setDeadline, setDue, setReminder, toggleComplete } from './task-actions.ts';
-import { deadlineText, dueText } from './task-dates.ts';
+import { deadlinePassed, deadlineText, dueText } from './task-dates.ts';
 import { menuLabel, priorityMenu, taskMenu } from './task-menu.tsx';
 import { forgetSubtasks, TaskList } from './TaskList.tsx';
 import { TaskShortcuts } from './TaskShortcuts.tsx';
@@ -263,7 +263,8 @@ function TextField({ field, task, name, label, limit, className }: TextFieldProp
 // ---------- Right column ----------
 
 function Fields({ task, person, project, icon, section }: { task: Task; person: boolean; project: string; icon: ReactNode; section: Section | undefined }): ReactNode {
-  const today = useToday();
+  const now = useNow();
+  const today = now.date;
   const { due, deadline } = task;
   return (
     <div className={css.right}>
@@ -277,7 +278,7 @@ function Fields({ task, person, project, icon, section }: { task: Task; person: 
       />}
       {(!person || deadline !== null) && <Field
         label="Deadline" icon={<Target size={16} />} value={deadline && deadlineText(deadline, today)}
-        color={deadline === null ? undefined : deadline < today ? 'var(--date-overdue)' : 'var(--date-deadline)'}
+        color={deadline === null ? undefined : deadlinePassed(deadline, now) ? 'var(--date-overdue)' : 'var(--date-deadline)'}
         onOpen={(at) => pickDeadline(at, [task])} onClear={() => setDeadline([task], null)}
       />}
       <Field

@@ -49,9 +49,9 @@ export function dayHeading(date: ISODate, today: ISODate): string {
   return [shortDate(date, today), near, longWeekday(date)].filter((part) => part !== null).join(' · ');
 }
 
-/** "3 PM" or "9:30 AM", or null for an all-day date. */
-export function timeLabel(due: Due | null): string | null {
-  const time = due?.date.slice(11);
+/** "3 PM" or "9:30 AM", or null for an all-day date. Takes `Due.date` or a deadline. */
+export function timeLabel(date: string | null | undefined): string | null {
+  const time = date?.slice(11);
   if (!time) return null;
   const hour = Number(time.slice(0, 2));
   const minutes = time.slice(3, 5);

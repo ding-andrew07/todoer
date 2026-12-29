@@ -30,7 +30,7 @@ export interface DocTask {
   done: boolean;
   priority: Priority;
   due: DocDue | null;
-  deadline: ISODate | null;
+  deadline: string | null;
   alerts: DocAlert[];
   reminder: boolean;
   /** Index into ProjectDoc.sections, or null above the first heading. */
@@ -285,8 +285,8 @@ function parseTaskText(src: string): Parsed {
       out.due = parseDocDue(value);
     } else if (m[2]!.toLowerCase() === 'deadline') {
       once('deadline');
-      if (!isDate(value)) throw new BadLine(`deadline "${value}" is not a date like 2026-12-31`);
-      out.deadline = value;
+      out.deadline = isoMoment(value);
+      if (out.deadline === null) throw new BadLine(`deadline "${value}" is not a date like 2026-12-31 or 2026-12-31T15:00`);
     } else {
       const alert = parseAlert(value);
       if (!alert) throw new BadLine(`alert "${value}" is not like 30m, 2h, 1d or 2026-12-31T09:00`);

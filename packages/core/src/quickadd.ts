@@ -40,7 +40,8 @@ export interface QuickAddResult {
   projectId: Id | null;
   sectionId: Id | null;
   alerts: AlertDraft[];
-  deadline: ISODate | null;
+  /** With a time when one was given, like Task.deadline. */
+  deadline: string | null;
   /** Suggested alert for a timed due without explicit alerts; not included in `alerts`. */
   defaultAlert: AlertDraft | null;
 }
@@ -256,12 +257,12 @@ export function parseQuickAdd(text: string, ctx: QuickAddContext): QuickAddResul
   // Every candidate is blocked out once read, winners and losers alike, so no later step rereads it.
   let open = openText(text, ctx.ignored ?? []);
 
-  let deadline: ISODate | null = null;
+  let deadline: string | null = null;
   const braces = matches(BRACES, open);
   for (const hit of braces.toReversed()) {
     const due = startsWord(open, hit.start) ? parseDue(hit.value[1]!.trim(), now) : null;
-    // Deadlines are plain days. A time or a repeat stays visible as text instead of being dropped.
-    if (!due || due.recurring || due.date.includes('T')) continue;
+    // Deadlines do not repeat. A repeat stays visible as text instead of being dropped.
+    if (!due || due.recurring) continue;
     deadline = due.date;
     add('deadline', hit);
     break;

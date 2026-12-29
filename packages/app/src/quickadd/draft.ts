@@ -12,7 +12,7 @@ import type {
 } from '@todoer/core';
 import { ALERTS_LIMIT } from '../data/limits.ts';
 import { isReminder } from '../features.ts';
-import { DEFAULT_ALERT, isTimed, onBaseDay, sameAlert } from './when.ts';
+import { DEFAULT_ALERT, dayOf, dueOn, isTimed, onBaseDay, readDate, sameAlert, timeOf } from './when.ts';
 
 interface Value<T> {
   value: T;
@@ -26,7 +26,7 @@ export interface Draft {
   ignored: readonly TextRange[];
   description: string;
   due: Value<Due | null>;
-  deadline: Value<ISODate | null>;
+  deadline: Value<Task['deadline']>;
   priority: Value<Priority>;
   place: Value<Place>;
   alerts: Value<readonly (Alert | AlertDraft)[]>;
@@ -47,7 +47,7 @@ export interface Resolved {
   title: string;
   tokens: QuickAddToken[];
   due: Due | null;
-  deadline: ISODate | null;
+  deadline: Task['deadline'];
   priority: Priority;
   place: Place;
   alerts: (Alert | AlertDraft)[];
@@ -147,6 +147,14 @@ export function resolve(draft: Draft, state: State, now: Now): Resolved {
   const { result } = read(draft, state, now, (kind) => overruled(draft, kind, person));
   const due = draft.reminder ? null : result.due ? onBaseDay(result.due, draft.due.value, now) : draft.due.value;
 
+  let deadline = draft.deadline.value;
+  const braces = result.tokens.find((t) => t.kind === 'deadline');
+  if (braces) {
+    // "{5pm}" belongs to the day that is already set.
+    const base = deadline === null ? null : dueOn(dayOf(deadline), timeOf(deadline));
+    deadline = readDate(braces.text.slice(1, -1), base, now)?.date ?? result.deadline;
+  }
+
   const base = livePlace(state, draft.place.value);
   let place = base;
   if (result.sectionId) place = { projectId: result.projectId ?? base.projectId, sectionId: result.sectionId, parentId: null };
@@ -161,7 +169,7 @@ export function resolve(draft: Draft, state: State, now: Now): Resolved {
     if (alerts.length === 0 && draft.autoAlert && isTimed(due)) alerts = [DEFAULT_ALERT];
   }
   return {
-    title: result.title, tokens: result.tokens, due, deadline: result.deadline ?? draft.deadline.value,
+    title: result.title, tokens: result.tokens, due, deadline,
     priority: result.priority ?? draft.priority.value, place, alerts: alerts.slice(0, ALERTS_LIMIT),
   };
 }

@@ -17,7 +17,7 @@ import { forget, getKept, keep } from './kept.ts';
 import { listKeys, optionId, OptionList } from './OptionList.tsx';
 import { openAlertsPicker, openMovePicker, openPriorityPicker, PriorityFlag } from './pickers.tsx';
 import { TitleField, typeText, useFieldValue } from './TitleField.tsx';
-import { alertLabel, dateTone, dueOn } from './when.ts';
+import { alertLabel, dateTone, dayOf, dueOn, timeOf } from './when.ts';
 import css from './QuickAdd.module.css';
 
 export interface QuickAddProps {
@@ -242,7 +242,7 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
     kind: 'due', value: task.due, onPick: (due) => (due ? pick('due', due) : remove('due')),
   });
   const pickDeadline = (anchor: Element): void => void openDatePicker(anchor, {
-    kind: 'deadline', value: task.deadline, onPick: (day) => (day ? pick('deadline', day) : remove('deadline')),
+    kind: 'deadline', value: task.deadline, onPick: (deadline) => (deadline ? pick('deadline', deadline) : remove('deadline')),
   });
   const pickPriority = (anchor: Element): void => openPriorityPicker(anchor, {
     value: task.priority, onPick: (p) => pick('priority', p),
@@ -321,7 +321,7 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
           )}
           {(task.deadline || draft.reminder) && (
             <Chip
-              name="deadline" label={task.deadline && formatDue(dueOn(task.deadline), now)} tone="var(--date-deadline)" icon={<Target size={16} />}
+              name="deadline" label={task.deadline && formatDue(dueOn(dayOf(task.deadline), timeOf(task.deadline)), now)} tone="var(--date-deadline)" icon={<Target size={16} />}
               onOpen={pickDeadline} onRemove={() => remove('deadline')}
             />
           )}

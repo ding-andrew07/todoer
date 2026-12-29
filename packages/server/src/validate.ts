@@ -90,7 +90,7 @@ const view: Check = (v) => fullView(isObject(v) ? { filterDeadline: 'all', ...v 
 const FIELDS: { [T in EntityType]: Shape<Omit<Entities[T], 'id'>> } = {
   task: {
     title, description, projectId: ref, sectionId: orNull(ref), parentId: orNull(ref), order,
-    priority: oneOf(1, 2, 3, 4), due: orNull(due), deadline: orNull(date), alerts: listOf(alert, 100),
+    priority: oneOf(1, 2, 3, 4), due: orNull(due), deadline: orNull(either(date, dateTime)), alerts: listOf(alert, 100),
     reminder: bool, reminderOrder: orNull(order), homeOrder: orNull(order), keepInTouch: orNull(months), collapsed: bool,
     completedAt: orNull(timestamp), createdAt: either(timestamp, oneOf('')), deleted: bool,
   },

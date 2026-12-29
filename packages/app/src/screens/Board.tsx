@@ -6,7 +6,7 @@ import type { Command, Id, Project, Section, Task, TaskGroup, TaskNode, ViewOpti
 import { client, useToday } from '../data/index.ts';
 import { useSettings } from '../data/settings.ts';
 import { isReminder } from '../features.ts';
-import { setDay } from '../quickadd/index.ts';
+import { deadlineOn, setDay } from '../quickadd/index.ts';
 import { act } from '../shell/actions.ts';
 import { openQuickAdd } from '../shell/dialogs.ts';
 import { useShortcut } from '../shell/shortcuts.ts';
@@ -294,7 +294,8 @@ function regroup(view: ViewOptions, task: Task, column: string): Command | null 
       return (task.due?.date.slice(0, 10) ?? null) === value ? null
         : { type: 'task.update', id: task.id, fields: { due: value === null ? null : setDay(task.due, value) } };
     case 'deadline':
-      return task.deadline === value ? null : { type: 'task.update', id: task.id, fields: { deadline: value } };
+      return (task.deadline?.slice(0, 10) ?? null) === value ? null
+        : { type: 'task.update', id: task.id, fields: { deadline: value === null ? null : deadlineOn(task.deadline, value) } };
     default: return null;
   }
 }

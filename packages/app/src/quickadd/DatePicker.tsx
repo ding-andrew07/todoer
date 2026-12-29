@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { addDays, formatDue, nextDue, parseDue, upcoming } from '@todoer/core';
-import type { Due, ISODate } from '@todoer/core';
+import type { Due, ISODate, Task } from '@todoer/core';
 import { Ban, CalendarArrowUp, CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, Circle, Clock, FastForward, Repeat, Sun } from 'lucide-react';
 import { useNow, useSelect } from '../data/index.ts';
 import { DATE_TEXT_LIMIT } from '../data/limits.ts';
@@ -20,13 +20,13 @@ import css from './pickers.module.css';
  */
 export type DatePickerProps = { onClose: () => void } & (
   | { kind: 'due'; value: Due | null; onPick: (due: Due | null) => void }
-  | { kind: 'deadline'; value: ISODate | null; onPick: (deadline: ISODate | null) => void }
+  | { kind: 'deadline'; value: Task['deadline']; onPick: (deadline: Task['deadline']) => void }
 );
 
 export function DatePicker(props: DatePickerProps): ReactNode {
   const { kind, onClose } = props;
   const now = useNow();
-  const value = props.kind === 'due' ? props.value : props.value === null ? null : dueOn(props.value);
+  const value = props.kind === 'due' ? props.value : props.value === null ? null : dueOn(dayOf(props.value), timeOf(props.value));
   const [start] = useState(() => (value ? (value.recurring ? value.string : formatDue(value, now)) : ''));
   const [text, setText] = useState(start);
   const [timeButton, setTimeButton] = useState<Element | null>(null);
@@ -36,14 +36,13 @@ export function DatePicker(props: DatePickerProps): ReactNode {
 
   const pick = (due: Due | null): void => {
     if (props.kind === 'due') props.onPick(due);
-    else props.onPick(due && dayOf(due.date));
+    else props.onPick(due && due.date);
     onClose();
   };
 
   const changed = text.trim() !== '' && text !== start;
   const read = changed ? readDate(text, value, now) : null;
-  // A deadline is a plain day.
-  const typed = read && (kind === 'due' || (!read.recurring && !isTimed(read))) ? read : null;
+  const typed = read && (kind === 'due' || !read.recurring) ? read : null;
 
   const nextWeek = parseDue('next week', now)!.date;
   const postponed = value && nextDue(value, now);
@@ -107,7 +106,7 @@ export function DatePicker(props: DatePickerProps): ReactNode {
             </div>
           )}
           {changed && !typed && (
-            <p className={css.note}>{read ? 'A deadline is a single day, without a time or repeat' : 'Not a date yet. Try "fri 3pm" or "every month"'}</p>
+            <p className={css.note}>{read ? 'A deadline cannot repeat' : `Not a date yet. Try "fri 3pm" or "${kind === 'due' ? 'every month' : 'jan 5'}"`}</p>
           )}
         </div>
         <div className={css.group}>
@@ -132,14 +131,12 @@ export function DatePicker(props: DatePickerProps): ReactNode {
         </div>
       </div>
       <Month value={value && dayOf(value.date)} preview={typed && dayOf(typed.date)} today={now.date} onPick={(day) => pick(setDay(value, day))} />
-      {kind === 'due' && (
-        <div className={css.footer}>
-          <Button icon={<Clock size={16} />} aria-haspopup="dialog" onClick={(e) => setTimeButton(e.currentTarget)}>
-            {value && isTimed(value) ? timeLabel(timeOf(value.date)!) : 'Time'}
-          </Button>
-          <Button icon={<Repeat size={16} />} aria-haspopup="menu" onClick={(e) => openRepeat(e.currentTarget)}>Repeat</Button>
-        </div>
-      )}
+      <div className={css.footer}>
+        <Button icon={<Clock size={16} />} aria-haspopup="dialog" onClick={(e) => setTimeButton(e.currentTarget)}>
+          {value && isTimed(value) ? timeLabel(timeOf(value.date)!) : 'Time'}
+        </Button>
+        {kind === 'due' && <Button icon={<Repeat size={16} />} aria-haspopup="menu" onClick={(e) => openRepeat(e.currentTarget)}>Repeat</Button>}
+      </div>
       {timeButton && (
         <Popover anchor={timeButton} label="Time" width={180} onClose={() => setTimeButton(null)}>
           <TimeList value={value && timeOf(value.date)} onPick={(time) => pick(setTime(value, time, now))} />

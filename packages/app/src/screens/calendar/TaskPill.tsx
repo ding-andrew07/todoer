@@ -30,7 +30,7 @@ export function TaskPill({ entry, among, full = false, onOpen }: TaskPillProps):
   const person = personOf(state, task);
   const done = task.completedAt !== null;
   const title = plainText(task.title);
-  const time = kind === 'due' ? timeLabel(task.due) : null;
+  const time = timeLabel(kind === 'due' ? task.due?.date : task.deadline);
   const onContextMenu = (event: MouseEvent): void => {
     // Holding a finger on a task drags it, and Android reports that as a right click as well.
     if (isDragging()) event.preventDefault();
@@ -63,7 +63,7 @@ const fill = ({ task }: CalendarEntry): { background: string } => ({
 
 /** In words what the icons say. */
 const marks = ({ task, kind, deadlineToo }: CalendarEntry): string[] => [
-  ...(kind === 'deadline' || deadlineToo ? ['deadline'] : []),
+  ...(kind === 'deadline' ? ['deadline'] : deadlineToo ? [['deadline', timeLabel(task.deadline)].filter(Boolean).join(' ')] : []),
   ...(kind === 'due' && task.alerts.length > 0 ? ['has an alert'] : []),
   ...(kind === 'due' && task.due?.recurring ? ['repeats'] : []),
 ];
@@ -71,7 +71,7 @@ const marks = ({ task, kind, deadlineToo }: CalendarEntry): string[] => [
 function PillText({ entry: { task, kind, deadlineToo } }: { entry: CalendarEntry }): ReactNode {
   const isDue = kind === 'due';
   const person = personOf(useAppState(), task);
-  const time = isDue ? timeLabel(task.due) : null;
+  const time = timeLabel(isDue ? task.due?.date : task.deadline);
   return (
     <>
       {(kind === 'deadline' || deadlineToo) && <Target size={12} className={css.mark} aria-label="Deadline" />}

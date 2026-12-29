@@ -18,7 +18,7 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 ## Task row
 - [x] Round checkbox colored by priority: p1 red, p2 orange, p3 blue, p4 grey
 - [x] Title renders inline Markdown (bold, italic, code, links); first description line in grey below
-- [x] Meta line: due date (today green, tomorrow orange, overdue red, this week purple, later grey), repeat icon, alert icon, deadline ("In 6 days"), subtask count "0/2"
+- [x] Meta line: due date (today green, tomorrow orange, overdue red, this week purple, later grey), repeat icon, alert icon, deadline ("In 6 days", with a time "In 6 days, 3:00 PM"; red once passed), subtask count "0/2"
 - [x] Hover: drag handle on the left; edit, date, more on the right
 - [x] The subtask count is a button that slides the subtasks open and shut, in lists and in board cards, which show their subtasks (Todoer's own choice). On Home and in the Calendar list they are shut at first
 - [x] Subtasks indented and collapsible; completing a parent completes its subtasks
@@ -30,7 +30,7 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 - [x] Left: checkbox, title, description, subtasks, add subtask. Right: project, date, deadline, priority, alerts
 
 ## Quick Add (Q) and inline editor
-- [x] Highlights recognized text as you type: dates, p1-p4 or !!1-!!4 (the latter also in the title of an open task), #Project, /Section, !alert, {deadline}
+- [x] Highlights recognized text as you type: dates, p1-p4 or !!1-!!4 (the latter also in the title of an open task), #Project, /Section, !alert, {deadline} (a day, with or without a time)
 - [x] Chips for project, date, priority, alert, each removable; clicking a highlight un-recognizes it
 - [x] Timed tasks get a default alert 30 minutes before
 - [x] Closing with text asks "Discard unsaved changes?" in-app

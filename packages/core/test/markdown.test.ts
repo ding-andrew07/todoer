@@ -214,6 +214,7 @@ describe('diffProject', () => {
       [base.replaceAll('\n', '\r\n'), []],
       [sub(base, 'Alpha (p1)', 'Alpha two (p2)'), [{ type: 'task.update', id: 'a', fields: { title: 'Alpha two', priority: 2 } }]],
       [sub(base, 'line 3', 'line 4'), [{ type: 'task.update', id: 'b', fields: { description: 'line 1\n\nline 4' } }]],
+      [sub(base, '(deadline: 2026-12-31)', '(deadline: 2026-12-31 9:00)'), [{ type: 'task.update', id: 'a', fields: { deadline: '2026-12-31T09:00' } }]],
       [sub(base, ' (deadline: 2026-12-31)', ''), [{ type: 'task.update', id: 'a', fields: { deadline: null } }]],
       [sub(base, ' (reminder)', ''), [{ type: 'task.setReminder', id: 'e', reminder: false }]],
       [sub(base, '- [ ] Alpha', '- [x] Alpha'), [{ type: 'task.complete', id: 'a' }]],
@@ -659,7 +660,7 @@ const alerts = fc.array(fc.oneof(
 ), { maxLength: 3 }).map((list) => list.map((a, i) => ({ ...a, id: `al${i}` }) as Alert));
 
 const taskSeed = fc.record({
-  title: nasty, description: nasty, priority, due, deadline: fc.constantFrom(null, '2026-12-31'), alerts, reminder: fc.boolean(),
+  title: nasty, description: nasty, priority, due, deadline: fc.constantFrom(null, '2026-12-31', '2026-12-31T15:00'), alerts, reminder: fc.boolean(),
   place: fc.nat(), section: fc.constantFrom(null, 's0', 's1'),
 });
 const seeds = fc.record({ name: nasty, sections: fc.tuple(nasty, nasty), tasks: fc.array(taskSeed, { maxLength: 12 }) });

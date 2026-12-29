@@ -7,7 +7,7 @@ import {
   withSubtrees,
 } from '../src/tasks/rows.ts';
 import type { Row } from '../src/tasks/rows.ts';
-import { deadlineText, nextWeek } from '../src/tasks/task-dates.ts';
+import { deadlinePassed, deadlineText, nextWeek } from '../src/tasks/task-dates.ts';
 import { SeedBuilder, TEST_NOW } from '../tests/e2e/seed.ts';
 
 const TODAY = TEST_NOW.date;
@@ -262,6 +262,11 @@ test('completed rows stay at their place while they fade out', () => {
 test('deadlines and the coming Monday', () => {
   expect(['2026-03-11', '2026-03-12', '2026-03-17', '2026-03-10', '2026-03-05', '2026-06-01', '2027-01-02'].map((d) => deadlineText(d, TODAY)))
     .toEqual(['Today', 'Tomorrow', 'In 6 days', 'Yesterday', '6 days ago', 'Jun 1', 'Jan 2 2027']);
+  expect(['2026-03-11T15:00', '2026-03-17T09:30', '2026-03-05T15:00', '2026-06-01T15:00'].map((d) => deadlineText(d, TODAY)))
+    .toEqual(['Today 3:00 PM', 'In 6 days, 9:30 AM', '6 days ago, 3:00 PM', 'Jun 1 3:00 PM']);
+  const passed = (deadline: string, time: string): boolean => deadlinePassed(deadline, { date: TODAY, time });
+  expect([passed(TODAY, '23:59'), passed(`${TODAY}T15:00`, '15:00'), passed(`${TODAY}T15:00`, '15:01'), passed('2026-03-10', '00:00'), passed('2026-03-12T01:00', '23:00')])
+    .toEqual([false, false, true, true, false]);
   expect(['2026-03-11', '2026-03-15', '2026-03-16'].map(nextWeek)).toEqual(['2026-03-16', '2026-03-16', '2026-03-23']);
 });
 

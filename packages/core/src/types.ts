@@ -30,7 +30,8 @@ export interface Task {
   order: string;
   priority: Priority;
   due: Due | null;
-  deadline: ISODate | null;
+  /** ISODate for the whole day, ISODateTime when a time is set. Never repeats. */
+  deadline: ISODate | ISODateTime | null;
   alerts: Alert[];
   /** Kept on Home under Reminders until done; never counts as missed. Has no due date, but can have a deadline. */
   reminder: boolean;

@@ -167,10 +167,11 @@ describe('parseQuickAdd', () => {
     expect(parse('x tomorrow 5pm !1 hour before').defaultAlert).toBeNull();
   });
 
-  it('accepts only a plain day as deadline and never reads braces as due', () => {
-    for (const text of ['x {someday}', 'x {tomorrow 5pm}', 'x {every friday}', 'x {}', 'cost ${today}']) {
+  it('takes a day with or without a time as deadline, no repeats, and never reads braces as due', () => {
+    for (const text of ['x {someday}', 'x {every friday}', 'x {}', 'cost ${today}']) {
       expect(parse(text)).toMatchObject({ title: text, tokens: [] });
     }
+    expect(parse('x {tomorrow 5pm}')).toMatchObject({ title: 'x', deadline: '2026-12-26T17:00', due: null, defaultAlert: null });
   });
 
   it('keeps ignored ranges as text', () => {

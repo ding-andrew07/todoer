@@ -344,7 +344,7 @@ export interface TaskFields {
   description?: string;
   priority?: Priority;
   due?: Due | null;
-  deadline?: ISODate | null;
+  deadline?: Task['deadline'];
   alerts?: Alert[];
   collapsed?: boolean;
   /** Months, at least 1. */

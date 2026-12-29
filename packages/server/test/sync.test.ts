@@ -76,7 +76,7 @@ const command: fc.Arbitrary<Command> = fc.oneof(
     type: fc.constant('task.add' as const), id, title, projectId: id, priority: fc.constantFrom(1 as const, 3 as const),
     due: fc.constantFrom({ date: '2026-12-24', string: 'every day', recurring: true }, { date: '2026-12-26T15:00', string: 'x', recurring: false }),
     alerts: fc.constant<Alert[]>([{ id: 'a1', type: 'relative', minutesBefore: 30 }, { id: 'a2', type: 'absolute', at: '2026-12-26T09:00' }]),
-    deadline: fc.constant('2026-12-31'),
+    deadline: fc.constantFrom('2026-12-31', '2026-12-31T15:00'),
   }),
   fc.record({ type: fc.constant('task.update' as const), id, fields: fc.record({ title, description: title }) }),
   fc.record({ type: fc.constant('task.update' as const), id, fields: fc.record({ keepInTouch: fc.option(fc.constantFrom(1, 3, 6)) }) }),
@@ -202,7 +202,7 @@ describe('sync', () => {
       push({ ...titlePatch('x', 'A'), clock: '5' }), push({ ...titlePatch('x', 'A'), clock: `${clockAt(1)}\n` }),
       ...[
         { nope: 1 }, { id: 'y' }, { constructor: 1 }, JSON.parse('{"__proto__":1}'), { title: 5 }, { title: null },
-        { title: 'x'.repeat(20_001) }, { priority: 5 }, { priority: '1' }, { deadline: '2026-02-30' }, { deadline: '25/12/2026' },
+        { title: 'x'.repeat(20_001) }, { priority: 5 }, { priority: '1' }, { deadline: '2026-02-30' }, { deadline: '2026-12-31T25:00' }, { deadline: '25/12/2026' },
         { due: {} }, { due: { date: '2026-12-25T25:00', string: '', recurring: false } },
         { due: { date: '2026-12-25', string: '', recurring: false, extra: 1 } }, { alerts: {} },
         { alerts: [{ id: 'a', type: 'relative', at: '2026-12-25T09:00' }] }, { order: '' }, { order: 'a-b' },

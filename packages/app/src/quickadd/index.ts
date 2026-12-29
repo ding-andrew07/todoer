@@ -7,4 +7,4 @@ export type { MovePlace } from './MovePicker.tsx';
 export { openAlertsPicker, openMovePicker, openPriorityPicker, PriorityFlag, priorityItems } from './pickers.tsx';
 export { QuickAdd } from './QuickAdd.tsx';
 export type { QuickAddProps } from './QuickAdd.tsx';
-export { alertLabel, applyPicked, dateTone, setDay } from './when.ts';
+export { alertLabel, applyPicked, dateTone, deadlineOn, setDay } from './when.ts';

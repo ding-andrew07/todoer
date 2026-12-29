@@ -298,7 +298,7 @@ test('date picker: typing, month grid by keyboard, time, repeat, no date', async
   await expect(box.locator('[data-chip="alert"]')).toHaveText('Alert');
 });
 
-test('deadline picker takes plain days only and marks busy days', async ({ page, open, server }) => {
+test('deadline picker takes days and times but no repeats, and marks busy days', async ({ page, open, server }) => {
   const box = await quickAdd(page, open);
   await page.keyboard.type('Tax form');
   await box.getByRole('button', { name: 'More' }).click();
@@ -306,15 +306,25 @@ test('deadline picker takes plain days only and marks busy days', async ({ page,
   const picker = page.getByRole('dialog', { name: 'Deadline' });
   await expect(picker.getByRole('button', { name: /March 17 2026, has tasks/ })).toBeVisible();
   await expect(picker.getByRole('button', { name: 'Repeat' })).toHaveCount(0);
-  await page.keyboard.type('fri 3pm');
-  await expect(picker.getByText('A deadline is a single day')).toBeVisible();
+  await page.keyboard.type('every fri');
+  await expect(picker.getByText('A deadline cannot repeat')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(picker).toBeVisible();
   await picker.getByRole('textbox').fill('mar 30');
   await page.keyboard.press('Enter');
-  await expect(box.getByRole('button', { name: 'Deadline: Mar 30' })).toBeVisible();
+  const chip = box.getByRole('button', { name: /^Deadline: / });
+  await expect(chip).toHaveAccessibleName('Deadline: Mar 30');
+  // A time from the list keeps the day, and another day keeps the time.
+  await chip.click();
+  await picker.getByRole('button', { name: 'Time' }).click();
+  await page.keyboard.type('3pm');
+  await page.keyboard.press('Enter');
+  await expect(chip).toHaveAccessibleName('Deadline: Mar 30 3:00 PM');
+  await chip.click();
+  await picker.getByRole('button', { name: /^Tomorrow/ }).click();
+  await expect(chip).toHaveAccessibleName('Deadline: Tomorrow 3:00 PM');
   await titleOf(box).press('Enter');
-  await expect.poll(() => saved(server, 'Tax form')?.deadline).toBe('2026-03-30');
+  await expect.poll(() => saved(server, 'Tax form')?.deadline).toBe('2026-03-12T15:00');
 });
 
 test.describe('phone', () => {

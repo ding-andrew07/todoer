@@ -205,6 +205,19 @@ describe('nextDeadlines', () => {
     } });
     expect(names(nextDeadlines(state, now))).toBe('today kept high low low2 later far');
   });
+
+  it('puts deadlines with a time before those that last all day, and keeps a passed one until its day is over', () => {
+    const state = build({ tasks: {
+      day: { deadline: '2026-12-26', priority: 1 }, late: { deadline: '2026-12-26T18:00' }, early: { deadline: '2026-12-26T08:00' },
+      now: { deadline: `${now.date}T00:00` }, gone: { deadline: '2026-12-24T23:59' },
+    } });
+    expect(names(nextDeadlines(state, now))).toBe('now early late day');
+    expect(names(upcoming(state, '2026-12-26', '2026-12-26')[0]!.deadlines)).toBe('early late day');
+    const by = (filterDeadline: 'today' | 'overdue'): string =>
+      names(tasksInProject(state, now, 'P', { view: { filterDeadline } })[0]!.nodes.map((n) => n.task));
+    expect([by('today'), by('overdue')]).toEqual(['now', 'gone']);
+    expect(tasksInProject(state, now, 'P', { view: { groupBy: 'deadline' } }).map((g) => g.key)).toEqual(['overdue', now.date, '2026-12-26']);
+  });
 });
 
 describe('openCounts', () => {

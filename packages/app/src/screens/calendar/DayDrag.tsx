@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import type { Command, ISODate, Task } from '@todoer/core';
 import { client, useToday } from '../../data/index.ts';
-import { setDay } from '../../quickadd/index.ts';
+import { deadlineOn, setDay } from '../../quickadd/index.ts';
 import { act } from '../../shell/actions.ts';
 import { listsIn } from '../../tasks/lists.ts';
 import { live, moveTasksTo } from '../../tasks/task-actions.ts';
@@ -45,7 +45,8 @@ export function DayDrag({ onMove, onEnd, view, className, children }: DayDragPro
 /** Null when the task is on that day already. */
 export function moveCommand(task: Task, kind: CalendarEntry['kind'], day: ISODate): Command | null {
   if (kind === 'deadline') {
-    return task.deadline === day ? null : { type: 'task.update', id: task.id, fields: { deadline: day } };
+    if (task.deadline?.slice(0, 10) === day) return null;
+    return { type: 'task.update', id: task.id, fields: { deadline: deadlineOn(task.deadline, day) } };
   }
   if (task.due?.date.slice(0, 10) === day) return null;
   return { type: 'task.update', id: task.id, fields: { due: setDay(task.due, day) } };

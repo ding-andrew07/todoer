@@ -215,3 +215,16 @@ it('places: the Inbox first, sections under their project, words found in either
   expect(placeOptions(state).map((o) => o.label)).toEqual(['Inbox', 'Work', 'Calls', 'Mail', 'Home']);
   expect(placeOptions(state, 'work/ca').map((o) => o.label)).toEqual(['Calls']);
 });
+
+describe('deadlines with a time', () => {
+  const read = (text: string, deadline: string | null = null): string | null =>
+    resolve({ ...editText(newDraft({}, state), text, text.length), deadline: { value: deadline, chosen: false } }, state, now).deadline;
+
+  it('reads one in braces; a time alone belongs to the day already set', () => {
+    expect(read('Report {fri 5pm}')).toBe('2026-03-13T17:00');
+    expect(read('Report {5pm}')).toBe('2026-03-11T17:00');
+    expect(read('Report {5pm}', '2026-03-20')).toBe('2026-03-20T17:00');
+    expect(read('Report {fri}', '2026-03-20T17:00')).toBe('2026-03-13');
+    expect(read('Report', '2026-03-20T17:00')).toBe('2026-03-20T17:00');
+  });
+});

@@ -19,6 +19,9 @@ export function setDay(due: Due | null, day: ISODate): Due {
   return due?.recurring ? { ...due, date: time ? `${day}T${time}` : day } : dueOn(day, time);
 }
 
+/** A deadline on another day, keeping its time. */
+export const deadlineOn = (deadline: string | null, day: ISODate): string => dueOn(day, deadline && timeOf(deadline)).date;
+
 /**
  * A date picked for several tasks at once: every task keeps its own time unless one was picked, and
  * its repeat rule unless a new one was.

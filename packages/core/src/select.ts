@@ -19,6 +19,10 @@ type Compare = (a: Task, b: Task) => number;
 /** Reminders have no day, also while one from another device still has a date. */
 const dueDay = (task: Task): ISODate | null => (task.reminder ? null : task.due?.date.slice(0, 10) ?? null);
 
+const deadlineDay = (task: Task): ISODate | null => task.deadline?.slice(0, 10) ?? null;
+/** For sorting. A deadline without a time is the end of its day, so it comes after those with one. */
+const deadlineKey = (task: Task): string | null => (task.deadline?.length === 10 ? `${task.deadline}~` : task.deadline);
+
 const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Open, and not inside an archived project or section. */
@@ -165,7 +169,7 @@ export function tasksInProject(
 
 function matchesFilter(task: Task, view: ViewOptions, now: Now): boolean {
   if (view.filterPriority.length > 0 && !view.filterPriority.includes(task.priority)) return false;
-  return matchesDay(dueDay(task), view.filterDue, now) && matchesDay(task.deadline, view.filterDeadline, now);
+  return matchesDay(dueDay(task), view.filterDue, now) && matchesDay(deadlineDay(task), view.filterDeadline, now);
 }
 
 function matchesDay(day: ISODate | null, filter: ViewOptions['filterDue'], now: Now): boolean {
@@ -187,7 +191,7 @@ function groupKey(
     case 'created': return task.createdAt === '' ? 'none' : toLocalDate(task.createdAt);
     case 'date':
     case 'deadline': {
-      const day = groupBy === 'date' ? dueDay(task) : task.deadline;
+      const day = groupBy === 'date' ? dueDay(task) : deadlineDay(task);
       return day === null ? 'none' : day < now.date ? 'overdue' : day;
     }
   }
@@ -205,7 +209,7 @@ function viewOrder(state: State, view: ViewOptions): Compare {
     switch (view.sortBy) {
       case 'manual': return 0;
       case 'date': return nullable(a.due?.date ?? null, b.due?.date ?? null);
-      case 'deadline': return nullable(a.deadline, b.deadline);
+      case 'deadline': return nullable(deadlineKey(a), deadlineKey(b));
       case 'priority': return direction * (a.priority - b.priority);
       case 'title': return direction * a.title.localeCompare(b.title);
       case 'created': return direction * compareText(a.createdAt, b.createdAt);
@@ -258,7 +262,7 @@ export function nextDeadlines(state: State, now: Now): Task[] {
   const manual = manualOrder(state);
   return [...state.tasks.values()]
     .filter((t) => t.deadline !== null && t.deadline >= now.date && isActive(state, t))
-    .sort((a, b) => compareText(a.deadline!, b.deadline!) || a.priority - b.priority || manual(a, b));
+    .sort((a, b) => compareText(deadlineKey(a)!, deadlineKey(b)!) || a.priority - b.priority || manual(a, b));
 }
 
 /** Open tasks per project, subtasks included and people left out. Every unarchived project has an entry. */
@@ -279,7 +283,7 @@ export interface UpcomingDay {
   date: ISODate;
   /** Timed tasks by time, then all-day ones by priority. */
   tasks: Task[];
-  /** Tasks whose deadline is this day. One due the same day appears in both lists. */
+  /** Tasks whose deadline is this day, in the same order. One due the same day appears in both lists. */
   deadlines: Task[];
 }
 
@@ -291,7 +295,7 @@ export function upcoming(state: State, from: ISODate, to: ISODate): UpcomingDay[
   }
   for (const task of state.tasks.values()) {
     const onDue = days.get(dueDay(task) ?? '');
-    const onDeadline = days.get(task.deadline ?? '');
+    const onDeadline = days.get(deadlineDay(task) ?? '');
     if ((!onDue && !onDeadline) || !isActive(state, task)) continue;
     onDue?.tasks.push(task);
     onDeadline?.deadlines.push(task);
@@ -302,7 +306,7 @@ export function upcoming(state: State, from: ISODate, to: ISODate): UpcomingDay[
   const time = (t: Task): string => t.due?.date.slice(11) || '~';
   for (const day of days.values()) {
     day.tasks.sort((a, b) => compareText(time(a), time(b)) || byPriority(a, b));
-    day.deadlines.sort(byPriority);
+    day.deadlines.sort((a, b) => compareText(deadlineKey(a)!, deadlineKey(b)!) || byPriority(a, b));
   }
   return [...days.values()];
 }

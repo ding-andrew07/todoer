@@ -26,7 +26,7 @@ function entriesOf(date: ISODate, tasks: readonly Task[], deadlines: readonly Ta
   const due = new Set(tasks);
   return [
     ...deadlines.filter((task) => !due.has(task)).map((task) => ({ task, kind: 'deadline' as const, deadlineToo: false })),
-    ...tasks.map((task) => ({ task, kind: 'due' as const, deadlineToo: task.deadline === date })),
+    ...tasks.map((task) => ({ task, kind: 'due' as const, deadlineToo: task.deadline?.slice(0, 10) === date })),
   ];
 }
 
@@ -36,11 +36,12 @@ export const flatten = (nodes: readonly TaskNode[]): Task[] => nodes.flatMap((n)
 function projectDays(state: State, now: Now, from: ISODate, to: ISODate, projectId: Id): CalendarDay[] {
   const view = { groupBy: 'none', sortBy: 'priority', sortDir: 'asc' } as const;
   const tasks = tasksInProject(state, now, projectId, { view }).flatMap((group) => flatten(group.nodes));
-  const time = (task: Task): string => task.due?.date.slice(11) || '~';
-  const compare = (a: Task, b: Task): number =>
+  const compareBy = (time: (task: Task) => string) => (a: Task, b: Task): number =>
     Number(a.completedAt !== null) - Number(b.completedAt !== null)
     || (time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : 0)
     || a.priority - b.priority;
+  const byDue = compareBy((task) => task.due?.date.slice(11) || '~');
+  const byDeadline = compareBy((task) => task.deadline?.slice(11) || '~');
 
   const byDay = new Map<ISODate, { due: Task[]; deadlines: Task[] }>();
   const at = (date: ISODate): { due: Task[]; deadlines: Task[] } => {
@@ -50,13 +51,13 @@ function projectDays(state: State, now: Now, from: ISODate, to: ISODate, project
   };
   for (const task of tasks) {
     if (task.due && !isReminder(task)) at(task.due.date.slice(0, 10)).due.push(task);
-    if (task.deadline !== null) at(task.deadline).deadlines.push(task);
+    if (task.deadline !== null) at(task.deadline.slice(0, 10)).deadlines.push(task);
   }
 
   const days: CalendarDay[] = [];
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const day = byDay.get(date);
-    days.push({ date, entries: day ? entriesOf(date, day.due.sort(compare), day.deadlines.sort(compare)) : [] });
+    days.push({ date, entries: day ? entriesOf(date, day.due.sort(byDue), day.deadlines.sort(byDeadline)) : [] });
   }
   return days;
 }

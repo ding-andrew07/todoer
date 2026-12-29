@@ -5,6 +5,7 @@ import type { TaskGroup, ViewOptions } from '@todoer/core';
 import { applyPicked } from '../src/quickadd/when.ts';
 import { addMonths, allDay, dayHeading, shortDate, startOfWeek, step, timeLabel } from '../src/screens/calendar/dates.ts';
 import { calendarDays } from '../src/screens/calendar/entries.ts';
+import { moveCommand } from '../src/screens/calendar/DayDrag.tsx';
 import { activity, WEEKS } from '../src/screens/activity.ts';
 import { addTo, groupTitle, isChanged, RESET } from '../src/screens/view-options.ts';
 import { sampleSeed, SeedBuilder, TEST_NOW } from '../tests/e2e/seed.ts';
@@ -57,9 +58,9 @@ describe('activity', () => {
 });
 
 test('labels', () => {
-  expect(timeLabel({ date: '2026-03-11T00:05', string: '', recurring: false })).toBe('12:05 AM');
-  expect(timeLabel({ date: '2026-03-11T12:00', string: '', recurring: false })).toBe('12 PM');
-  expect(timeLabel(allDay(TODAY))).toBeNull();
+  expect(timeLabel('2026-03-11T00:05')).toBe('12:05 AM');
+  expect(timeLabel('2026-03-11T12:00')).toBe('12 PM');
+  expect(timeLabel(TODAY)).toBeNull();
   expect(dayHeading(TODAY, TODAY)).toBe('Mar 11 · Today · Wednesday');
   expect(dayHeading('2027-03-11', TODAY)).toBe('Mar 11, 2027 · Thursday');
   expect(shortDate('2026-12-31', TODAY)).toBe('Dec 31');
@@ -96,6 +97,21 @@ describe('calendar entries', () => {
       own.forEach((d, i) => expect(d.entries.map((e) => e.task.id).sort())
         .toEqual(all[i]!.entries.filter((e) => e.task.projectId === projectId).map((e) => e.task.id).sort()));
     }
+  });
+
+  test('a deadline with a time shows on its day and keeps the time when dragged to another', () => {
+    const b = new SeedBuilder();
+    b.run({ type: 'project.add', id: 'p', name: 'P' });
+    b.run({ type: 'task.add', id: 'day', title: 'Day', projectId: 'p', deadline: TODAY });
+    b.run({ type: 'task.add', id: 'timed', title: 'Timed', projectId: 'p', deadline: `${TODAY}T15:00` });
+    b.run({ type: 'task.add', id: 'both', title: 'Both', projectId: 'p', due: allDay(TODAY), deadline: `${TODAY}T15:00` });
+    for (const project of ['p', undefined]) {
+      expect(calendarDays(b.state, TEST_NOW, TODAY, TODAY, project)[0]!.entries.map((e) => [e.task.id, e.kind, e.deadlineToo]))
+        .toEqual([['timed', 'deadline', false], ['day', 'deadline', false], ['both', 'due', true]]);
+    }
+    const timed = b.state.tasks.get('timed')!;
+    expect(moveCommand(timed, 'deadline', TODAY)).toBeNull();
+    expect(moveCommand(timed, 'deadline', '2026-03-20')).toMatchObject({ fields: { deadline: '2026-03-20T15:00' } });
   });
 
   test('a task due on its deadline is one entry; filters and finished tasks follow the project', () => {

@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { AlarmClock, BellRing, Calendar, ChevronRight, History, ListTree, Repeat, Target, UserRound } from 'lucide-react';
 import type { ISODate, Project, Task } from '@todoer/core';
+import { useNow } from '../data/index.ts';
 import { isReminder } from '../features.ts';
 import { dateTone } from '../quickadd/when.ts';
 import { keysFor } from '../shell/shortcut-catalog.ts';
 import { cx, InlineMarkdown, ProjectIcon, tip } from '../ui/index.ts';
 import css from './TaskContent.module.css';
-import { deadlineText, dueText } from './task-dates.ts';
+import { deadlinePassed, deadlineText, dueText } from './task-dates.ts';
 
 interface TaskContentProps {
   task: Task;
@@ -27,6 +28,16 @@ interface TaskContentProps {
   folded: boolean;
   /** Makes the counts a button that shows and hides what they count. */
   onFold?: () => void;
+}
+
+/** Apart, so that only tasks with a deadline are drawn again every minute. */
+function DeadlineItem({ deadline, finished }: { deadline: string; finished: boolean }): ReactNode {
+  const now = useNow();
+  return (
+    <span className={cx(css.item, finished ? css.later : deadlinePassed(deadline, now) ? css.overdue : css.deadline)}>
+      <Target size={12} role="img" aria-label="Deadline" />{deadlineText(deadline, now.date)}
+    </span>
+  );
 }
 
 /** Title, first line of the description and the meta line: the inside of a row or card. */
@@ -70,11 +81,7 @@ export function TaskContent({ task, today, done, total, project, personName, con
             </span>
           )}
           {alerts.length > 0 && <span className={css.item}><AlarmClock size={12} role="img" aria-label="Has an alert" /></span>}
-          {deadline !== null && (
-            <span className={cx(css.item, finished ? css.later : deadline < today ? css.overdue : css.deadline)}>
-              <Target size={12} role="img" aria-label="Deadline" />{deadlineText(deadline, today)}
-            </span>
-          )}
+          {deadline !== null && <DeadlineItem deadline={deadline} finished={finished} />}
           {personName !== undefined && <span className={cx(css.item, css.person)}><UserRound size={12} role="img" aria-label="For" /><span>{personName}</span></span>}
           {project && <span className={cx(css.item, css.project)}><span>{project.name}</span><ProjectIcon project={project} size={12} /></span>}
         </div>
