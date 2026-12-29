@@ -38,6 +38,9 @@
 .slide { position: relative; display: flex; gap: 9px; min-height: 43px; padding: 11px 0 12px; }
 .main { flex: 1; min-width: 0; }
 .check { margin-top: 1px; }
+/* As wide as the checkbox it stands in for, so titles line up with the other lists. */
+.dot { display: grid; place-items: center; flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--priority); }
 
 .log .slide > * { flex: 1; min-width: 0; }
 

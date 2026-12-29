@@ -46,6 +46,8 @@ export interface TaskListOptions {
   groupTitle?: (group: TaskGroup) => string | null;
   /** Extra buttons in the hover area of each row, such as "Move to today" for missed tasks. With `setsDate` it stands in for the usual date button. */
   rowActions?: (task: Task) => { label: string; icon: ReactNode; setsDate?: boolean; onSelect: () => void }[];
+  /** Tasks cannot be completed from this list: a dot stands in for the checkbox. */
+  lookOnly?: boolean;
   /** Entries for the menu of a section heading; the list shows its "more" button when given. */
   sectionMenu?: (section: Section) => MenuEntry[];
   /** Shown when there is no task at all. */

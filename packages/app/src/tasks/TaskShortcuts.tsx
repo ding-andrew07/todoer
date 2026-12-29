@@ -13,7 +13,7 @@ import { clearSelection, currentSpot, focusRow, getSelection, listsIn, rowElemen
 import type { ListHandle } from './lists.ts';
 import { indentCommand, outdentCommand, withSubtrees } from './rows.ts';
 import {
-  deleteTasks, live, pickDeadline, pickDue, pickPlace, setDeadline, setDue, toggleComplete,
+  completeChosen, deleteTasks, live, pickDeadline, pickDue, pickPlace, setDeadline, setDue,
 } from './task-actions.ts';
 import { priorityMenu } from './task-menu.tsx';
 
@@ -78,7 +78,7 @@ export function TaskShortcuts({ layer, task, onStep, onEdit }: TaskShortcutsProp
   useShortcut('task.addBottom', () => add('bottom'));
   useShortcut('task.addTop', () => add('top'));
 
-  useTasks('task.complete', (tasks) => keepingPlace(layer, tasks, () => toggleComplete(tasks)));
+  useTasks('task.complete', (tasks) => keepingPlace(layer, tasks, () => completeChosen(tasks, layer)));
   useTasks('task.delete', (tasks) => keepingPlace(layer, tasks, () => deleteTasks(tasks)));
   useTasks('task.date', (tasks, at) => pickDue(at, tasks, (change) => keepingPlace(layer, tasks, change)));
   useTasks('task.noDate', (tasks) => {

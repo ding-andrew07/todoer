@@ -392,21 +392,34 @@ test('deleting from the dialog closes it', async ({ page, open, server }) => {
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
 
+  const swipe = async (page: Page, row: Locator, dx: number): Promise<void> => {
+    const box = (await row.boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    const at = (x: number) => [{ x, y: box.y + 20 }];
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(190) });
+    for (const part of [0.3, 0.6, 1]) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(190 + dx * part) });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+
+  test('swiping in Upcoming on Home sets a date, but completes nothing', async ({ page, open, server }) => {
+    await open('#/home');
+    const row = page.getByRole('region', { name: 'Upcoming' }).locator('[data-task-id]').first();
+    await row.scrollIntoViewIfNeeded();
+    const id = (await row.getAttribute('data-task-id'))!;
+    await swipe(page, row, 130);
+    // The other way still works, and shows that the first swipe was taken in.
+    await swipe(page, row, -130);
+    await expect(page.getByRole('dialog', { name: 'Date' })).toBeVisible();
+    expect(server.state().tasks.get(id)?.completedAt).toBeNull();
+  });
+
   test('swiping completes or sets a date, and tapping opens', async ({ page, open, server }) => {
     await open('#/project/home');
-    const swipe = async (id: string, dx: number): Promise<void> => {
-      const box = (await byId(page, id).boundingBox())!;
-      const session = await page.context().newCDPSession(page);
-      const at = (x: number) => [{ x, y: box.y + 20 }];
-      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(190) });
-      for (const part of [0.3, 0.6, 1]) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(190 + dx * part) });
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    };
     await expect(byId(page, 'knives')).toBeVisible();
-    await swipe('knives', 40);
-    await swipe('knives', 130);
+    await swipe(page, byId(page, 'knives'), 40);
+    await swipe(page, byId(page, 'knives'), 130);
     await expect.poll(() => server.state().tasks.get('knives')?.completedAt).toBeTruthy();
-    await swipe('oven', -130);
+    await swipe(page, byId(page, 'oven'), -130);
     await page.getByRole('dialog', { name: 'Date' }).getByRole('button', { name: /^Tomorrow/ }).tap();
     await expect.poll(() => server.state().tasks.get('oven')?.due?.date).toBe('2026-03-12');
     await byId(page, 'oven').tap();

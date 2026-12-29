@@ -7,7 +7,7 @@ import { live, pickDeadline, pickDue, toggleComplete } from './task-actions.ts';
 const START = 12;
 const TRIGGER = 80;
 
-/** Touch screens: swiping a row right completes the task, left picks a date. The rows allow only vertical panning (touch-action). */
+/** Touch screens: swiping a row right completes the task (not in a list that is only to look at), left picks a date. The rows allow only vertical panning (touch-action). */
 export function useSwipe(list: ListHandle, enabled: boolean): void {
   useEffect(() => {
     const element = list.element;
@@ -31,7 +31,8 @@ export function useSwipe(list: ListHandle, enabled: boolean): void {
     const onMove = (event: TouchEvent): void => {
       const touch = event.touches[0];
       if (!swipe || !touch) return;
-      const dx = touch.clientX - swipe.x;
+      const moved = touch.clientX - swipe.x;
+      const dx = list.options.lookOnly ? Math.min(moved, 0) : moved;
       const dy = touch.clientY - swipe.y;
       if (isDragging() || (!swipe.on && Math.abs(dy) > START && Math.abs(dy) > Math.abs(dx))) return reset();
       if (!swipe.on && Math.abs(dx) < START) return;

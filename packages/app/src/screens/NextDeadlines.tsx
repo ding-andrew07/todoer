@@ -11,7 +11,7 @@ import css from './screens.module.css';
 
 const countText = (count: DeadlineCount): string => (count === 'all' ? 'Show all' : `Show ${count}`);
 
-/** The tasks on Home whose deadlines come next. They can also be in another group there. */
+/** The tasks on Home whose deadlines come next. They can also be in another group there. It is a look ahead: they are completed elsewhere. */
 export function NextDeadlines(): ReactNode {
   const { homeDeadlines: count } = useSettings();
   const { total, tasks } = useSelect((state, now) => {
@@ -37,7 +37,7 @@ export function NextDeadlines(): ReactNode {
       {total === 0 && (
         <p className={css.hint}><Target size={14} aria-hidden="true" /> Tasks with a deadline show here, the closest first.</p>
       )}
-      <TaskList tasks={tasks} options={{ label: 'Upcoming', showProject: true }} />
+      <TaskList tasks={tasks} options={{ label: 'Upcoming', showProject: true, lookOnly: true }} />
     </section>
   );
 }

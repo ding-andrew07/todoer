@@ -62,7 +62,35 @@ test.describe('home: upcoming deadlines', () => {
   b.run({ type: 'task.add', id: 'dated', title: 'Only a date', due: b.day(1) });
   test.use({ seed: b.seed });
 
-  test('the next 5, or as many as chosen', async ({ page, open }) => {
+  test('tasks are not completed from here', async ({ page, open, server }) => {
+    await open('#/home');
+    const group = page.getByRole('region', { name: 'Upcoming' });
+    const refused = page.getByText('Tasks in Upcoming are completed in');
+    await expect(pill(group, 'd1')).toBeVisible();
+    await expect(group.getByRole('checkbox')).toHaveCount(0);
+    // The key, for the current task.
+    await pill(group, 'd1').hover();
+    await page.keyboard.press('e');
+    await expect(refused).toBeVisible();
+    // The toolbar and the key, for selected ones.
+    await pill(group, 'd1').click({ modifiers: ['Control'] });
+    await pill(group, 'd2').click({ modifiers: ['Control'] });
+    await page.getByRole('toolbar').getByRole('button', { name: 'Complete' }).click();
+    await page.keyboard.press('e');
+    await expect(page.getByRole('toolbar')).toContainText('2 selected');
+    expect(task(server, 'd1').completedAt).toBeNull();
+    expect(task(server, 'd2').completedAt).toBeNull();
+    await page.keyboard.press('Escape');
+
+    // Once it is in Due today as well, it can be completed there and leaves both.
+    await pill(group, 'd1').click({ button: 'right' });
+    await page.getByRole('menuitemradio', { name: 'Today' }).click();
+    await page.getByRole('region', { name: 'Due today' }).getByRole('checkbox', { name: 'Complete Deadline 1', exact: true }).click();
+    await expect.poll(() => task(server, 'd1').completedAt).not.toBeNull();
+    await expect.poll(() => ids(group)).toEqual(['d2', 'd3', 'd4', 'd5', 'd6']);
+  });
+
+  test('the next 5, or as many as chosen', async ({ page, open, server }) => {
     const first = (n: number): string[] => Array.from({ length: n }, (_, i) => `d${i + 1}`);
     await open('#/home');
     const group = page.getByRole('region', { name: 'Upcoming' });
@@ -73,7 +101,7 @@ test.describe('home: upcoming deadlines', () => {
     // Remembered, and the next one moves up when a task is done.
     await page.reload();
     await expect(group.getByRole('button', { name: 'Show 10' })).toBeVisible();
-    await group.getByRole('checkbox', { name: 'Complete Deadline 1', exact: true }).click();
+    server.run({ type: 'task.complete', id: 'd1' });
     await expect.poll(() => ids(group)).toEqual(first(11).slice(1));
     await group.getByRole('button', { name: 'Show 10' }).click();
     await page.getByRole('menu').getByText('Show all').click();

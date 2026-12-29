@@ -40,7 +40,7 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 ## Home (replaces Today)
 - [x] Due today, by priority, showing project at the right. Drag to reorder within the same priority, in Missed too; this order belongs to Home and leaves the projects alone. Tasks not arranged yet come after those that are, in project order (Missed: oldest first)
 - [x] Missed: overdue tasks; actions Move to today, Pick a date; whole-group versions too
-- [x] Upcoming: the next 5 tasks by deadline, closest first; a menu shows 10, 20, 50 or all instead, remembered per device. Tasks can also be in another group
+- [x] Upcoming: the next 5 tasks by deadline, closest first; a menu shows 10, 20, 50 or all instead, remembered per device. Tasks can also be in another group. They cannot be completed from here, only from the other groups, Calendar, their project or the task dialog; a dot in the priority color stands in for the checkbox
 - [ ] Reminders, built but turned off since 2026-12-27 (`REMINDERS` in `packages/app/src/features.ts`), with Keep as reminder in the menu, the task dialog, Quick Add and Missed: tasks flagged as reminders; stay until done; no date (turning a task into one removes it), but deadlines, which show in Calendar; drag to reorder
 - [x] Home count in the sidebar = due today + missed (reminders excluded)
 

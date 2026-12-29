@@ -6,7 +6,7 @@ import { keysFor } from '../shell/shortcut-catalog.ts';
 import { IconButton, openMenu, tip } from '../ui/index.ts';
 import { onBack } from '../ui/back.ts';
 import { clearSelection, useSelection } from './lists.ts';
-import { arePeople, deleteTasks, live, pickDue, pickPlace, toggleComplete } from './task-actions.ts';
+import { arePeople, completeChosen, deleteTasks, live, pickDue, pickPlace } from './task-actions.ts';
 import { menuLabel, priorityMenu, taskMenu } from './task-menu.tsx';
 import css from './SelectionToolbar.module.css';
 
@@ -33,7 +33,7 @@ export function SelectionToolbar(): ReactNode {
       <button type="button" className={css.button} onClick={(e) => pickPlace(e.currentTarget, tasks)} {...tip('Move to a project', keysFor('task.move'))}>
         <FolderInput size={18} /><span>Move to</span>
       </button>
-      {!arePeople(tasks) && <IconButton label="Complete" shortcut={keysFor('task.complete')} onClick={() => toggleComplete(tasks)}><CircleCheck size={18} /></IconButton>}
+      {!arePeople(tasks) && <IconButton label="Complete" shortcut={keysFor('task.complete')} onClick={() => completeChosen(tasks)}><CircleCheck size={18} /></IconButton>}
       <IconButton label="Delete" shortcut={keysFor('task.delete')} onClick={() => deleteTasks(tasks)}><Trash2 size={18} /></IconButton>
       <IconButton
         label="More actions" aria-haspopup="menu"

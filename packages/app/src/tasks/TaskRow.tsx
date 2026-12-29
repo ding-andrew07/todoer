@@ -97,7 +97,9 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps): ReactNode {
             <ChevronRight size={18} />
           </button>
         )}
-        {person ? <Avatar name={task.title} priority={task.priority} /> : (
+        {person ? <Avatar name={task.title} priority={task.priority} /> : list.options.lookOnly ? (
+          <span className={css.dot} style={{ '--priority': `var(--p${task.priority})` }} aria-hidden="true" />
+        ) : (
           <Checkbox
             checked={finished || leaving === 'done'} priority={task.priority} reminder={isReminder(task)} label={`Complete ${name}`} disabled={leaving !== undefined} className={css.check}
             onChange={() => toggleComplete([task])}

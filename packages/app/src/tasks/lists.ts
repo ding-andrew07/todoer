@@ -163,6 +163,13 @@ export function useRowFlags(list: ListHandle, id: Id): number {
     (current?.id === id && current.list === list ? 1 : 0) + (list.layer === 0 && selected.has(id) ? 2 : 0));
 }
 
+/** Whether what is chosen can be completed: a selected task has to be in a list that allows it, too. */
+export function canComplete(layer: number): boolean {
+  if (layer !== 0 || selected.size === 0) return !currentSpot(layer)?.list.options.lookOnly;
+  const able = new Set(spotsIn(0).filter((s) => !s.list.options.lookOnly).map((s) => s.row.id));
+  return [...selected].every((id) => able.has(id));
+}
+
 // ---------- Fading out ----------
 
 /** Slightly longer than the CSS animation. */

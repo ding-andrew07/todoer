@@ -10,7 +10,7 @@ import { openDatePicker } from '../shell/dialogs.ts';
 import { closeTask, getLocation, taskLink } from '../shell/router.ts';
 import { showToast } from '../ui/index.ts';
 import type { Anchor } from '../ui/index.ts';
-import { clearSelection, startFolding, startLeaving } from './lists.ts';
+import { canComplete, clearSelection, startFolding, startLeaving } from './lists.ts';
 import { topLevel } from './rows.ts';
 import { dueText } from './task-dates.ts';
 
@@ -41,6 +41,12 @@ export function toggleComplete(chosen: readonly Task[]): void {
     act(batch(tasks.map((t) => ({ type: 'task.reopen', id: t.id }))), `${count(tasks.length)} reopened`);
   }
   if (chosen.length > 1) clearSelection();
+}
+
+/** The same for the selection or the current task, which can be in a list that is only to look at. */
+export function completeChosen(tasks: readonly Task[], layer = 0): void {
+  if (canComplete(layer)) toggleComplete(tasks);
+  else showToast({ message: 'Tasks in Upcoming are completed in Due today, Calendar or their project.', key: 'look-only', duration: 4000 });
 }
 
 export function deleteTasks(tasks: readonly Task[]): void {

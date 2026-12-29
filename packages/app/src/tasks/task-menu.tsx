@@ -16,8 +16,7 @@ import type { Anchor, MenuEntry, MenuRow } from '../ui/index.ts';
 import { getSelection, toggleSelected } from './lists.ts';
 import type { ListHandle } from './lists.ts';
 import {
-  arePeople, copyLinks, deleteTasks, duplicateTasks, live, moveToDay, pickAlerts, pickDeadline, pickDue, pickPlace, setDue, setPriority, setReminder,
-  toggleComplete,
+  arePeople, completeChosen, copyLinks, deleteTasks, duplicateTasks, live, moveToDay, pickAlerts, pickDeadline, pickDue, pickPlace, setDue, setPriority, setReminder,
 } from './task-actions.ts';
 import { nextWeek } from './task-dates.ts';
 
@@ -92,7 +91,7 @@ export function taskMenu(tasks: readonly Task[], { anchor, list, onEdit }: TaskM
     { kind: 'divider' },
     ...(only || people ? [] : [{
       label: done ? 'Reopen' : 'Complete', icon: done ? <CircleDashed size={16} /> : <CircleCheck size={16} />,
-      shortcut: keysFor('task.complete'), onSelect: () => toggleComplete(tasks),
+      shortcut: keysFor('task.complete'), onSelect: () => completeChosen(tasks),
     }]),
     { label: 'Move to', icon: <FolderInput size={16} />, shortcut: keysFor('task.move'), onSelect: () => pickPlace(anchor, tasks) },
     { label: 'Duplicate', icon: <Copy size={16} />, onSelect: () => duplicateTasks(tasks) },
