@@ -1,6 +1,7 @@
 /** Shared interface pieces. Import from here, not from the single files. */
 export { Button, IconButton } from './Button.tsx';
 export { Checkbox } from './Checkbox.tsx';
+export { useClickAway } from './click-away.ts';
 export { cx } from './cx.ts';
 export { Dialog } from './Dialog.tsx';
 export type { Anchor } from './floating.ts';

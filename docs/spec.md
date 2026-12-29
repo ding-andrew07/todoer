@@ -34,6 +34,7 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 - [x] Chips for project, date, priority, alert, each removable; clicking a highlight un-recognizes it
 - [x] Timed tasks get a default alert 30 minutes before
 - [x] Closing with text asks "Discard unsaved changes?" in-app
+- [x] A click elsewhere closes the empty editor for a new task or section; one with text stays
 - [x] Date picker: text field, Today, Tomorrow, Next week, Postpone (repeating), No date, month grid with dots on busy days, time, repeat
 
 ## Home (replaces Today)

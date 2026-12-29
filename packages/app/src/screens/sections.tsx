@@ -1,5 +1,5 @@
 /** What can be done with sections, for the list and the board. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { Archive, ArrowDown, ArrowUp, Copy, FolderInput, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { compareOrder, inboxId } from '@todoer/core';
@@ -8,7 +8,7 @@ import { client } from '../data/index.ts';
 import { act } from '../shell/actions.ts';
 import { confirmDelete, openCustom } from '../shell/dialogs.ts';
 import { projectRows } from '../shell/project-tree.ts';
-import { Button, Dialog, ProjectIcon } from '../ui/index.ts';
+import { Button, Dialog, ProjectIcon, useClickAway } from '../ui/index.ts';
 import type { MenuEntry } from '../ui/index.ts';
 import css from './screens.module.css';
 
@@ -87,6 +87,8 @@ interface SectionFormProps {
 export function SectionForm({ projectId, section, position, onClose, stay = false, className }: SectionFormProps): ReactNode {
   const [name, setName] = useState(section?.name ?? '');
   const trimmed = name.trim();
+  const form = useRef<HTMLFormElement>(null);
+  useClickAway(form, onClose, stay && trimmed === '');
   const submit = (event: FormEvent): void => {
     event.preventDefault();
     if (trimmed === '') return;
@@ -101,7 +103,7 @@ export function SectionForm({ projectId, section, position, onClose, stay = fals
     onClose();
   };
   return (
-    <form className={className ?? css.sectionForm} onSubmit={submit} onKeyDown={onKeyDown}>
+    <form ref={form} className={className ?? css.sectionForm} onSubmit={submit} onKeyDown={onKeyDown}>
       <input
         // In a dialog the layer moves the focus; in the page nothing else does.
         ref={(input) => { if (stay) input?.focus(); }}

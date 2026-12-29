@@ -8,7 +8,7 @@ import { DESCRIPTION_LIMIT } from '../data/limits.ts';
 import { REMINDERS } from '../features.ts';
 import { act } from '../shell/actions.ts';
 import { confirm, openDatePicker } from '../shell/dialogs.ts';
-import { cx, Dialog, IconButton, openMenu, Popover, ProjectIcon, showToast, tip } from '../ui/index.ts';
+import { cx, Dialog, IconButton, openMenu, Popover, ProjectIcon, showToast, tip, useClickAway } from '../ui/index.ts';
 import type { MenuEntry } from '../ui/index.ts';
 import { addCommand, choose, clear, cut, draftOf, editCommands, editText, ignore, isForPerson, newDraft, removeAlert, resolve } from './draft.ts';
 import type { Draft, Part } from './draft.ts';
@@ -205,6 +205,8 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
     }
     close();
   };
+
+  useClickAway(form, () => { if (!isUnsaved()) close(); }, variant === 'inline' && !editing);
 
   const onFormKey = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;

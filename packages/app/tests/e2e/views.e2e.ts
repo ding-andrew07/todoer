@@ -582,6 +582,25 @@ test('sections: add, rename, move, archive, restore, delete', async ({ page, ope
   await expect.poll(names).toEqual(['Reports', 'Meetings', 'Someday']);
 });
 
+for (const [layout, hash] of [['list', '#/project/work'], ['board', '#/project/website']] as const) {
+  test(`${layout}: a click elsewhere closes the form for a new section only while it is empty`, async ({ page, open }) => {
+    await open(hash);
+    const field = page.getByRole('textbox', { name: 'Section name' });
+    const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+    await page.getByRole('button', { name: 'Add section' }).click();
+    await page.keyboard.type('Ideas');
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue('');
+    await field.fill('Half');
+    await heading.click();
+    await expect(field).toHaveValue('Half');
+    await field.fill('');
+    await heading.click();
+    await expect(field).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add section' })).toBeVisible();
+  });
+}
+
 test('sections of a list are dragged by their heading', async ({ page, open }) => {
   await open('#/project/work');
   const keys = (): Promise<(string | null)[]> =>

@@ -361,6 +361,36 @@ test.describe('inline', () => {
     await page.getByRole('dialog', { name: 'Discard unsaved changes?' }).getByRole('button', { name: 'Discard' }).click();
     await expect(form).toHaveCount(0);
   });
+
+  test('a click elsewhere closes it only while it is empty', async ({ page, open, server }) => {
+    await open('#/inbox');
+    const main = page.getByRole('main');
+    const form = page.getByRole('form', { name: 'Add task' });
+    const heading = main.getByRole('heading', { level: 1 });
+    await main.getByRole('button', { name: 'Add task' }).first().click();
+    await page.keyboard.type('First');
+    await page.keyboard.press('Enter');
+    await expect(titleOf(form)).toHaveValue('');
+    // A picker belongs to the editor, and so does the click that closes it.
+    await form.getByRole('button', { name: 'Priority' }).click();
+    await expect(page.locator('[data-backdrop]')).toHaveCount(1);
+    await page.mouse.click(5, 740);
+    await expect(page.locator('[data-backdrop]')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await titleOf(form).fill('Half');
+    await heading.click();
+    await expect(titleOf(form)).toHaveValue('Half');
+    await titleOf(form).fill('');
+    await heading.click();
+    await expect(form).toHaveCount(0);
+    // The click also does what it is for.
+    await main.getByRole('button', { name: 'Add task' }).first().click();
+    await expect(titleOf(form)).toBeFocused();
+    await main.getByText('First', { exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(form).toHaveCount(0);
+    expect(server.state().tasks.size).toBe(1);
+  });
 });
 
 test('editing a task keeps its title as it is and saves only what changed', async ({ page, open, server }) => {
