@@ -41,8 +41,12 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
       - caddy-data:/data
       - caddy-config:/config
+    networks:
+      - default
+      - sites
     # It runs as root inside its container, but may do nothing special except open ports 80 and 443.
     cap_drop:
       - ALL
@@ -51,6 +55,11 @@ services:
     security_opt:
       - no-new-privileges:true
     logging: *logging
+
+networks:
+  # Shared by Caddy and other apps on this server, which cannot reach todoer itself through it.
+  sites:
+    name: caddy-sites
 
 volumes:
   # The tasks, their backups, and the keys for alerts.

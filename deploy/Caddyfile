@@ -12,3 +12,6 @@
 	header Alt-Svc "clear"
 	reverse_proxy todoer:8420
 }
+
+# Other apps on the same server, one file each. The folder sites/ is only on the server and may be empty.
+import /etc/caddy/sites/*.caddy
