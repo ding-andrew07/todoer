@@ -27,7 +27,7 @@ export function NextDeadlines(): ReactNode {
 
   return (
     <section aria-label="Upcoming">
-      <GroupHeading title="Upcoming" count={total}>
+      <GroupHeading title="Upcoming" tasks={tasks} count={total}>
         {total > 0 && (
           <Button variant="quiet" aria-haspopup="menu" onClick={(event) => choose(event.currentTarget)}>
             {countText(count)} <ChevronDown size={14} aria-hidden="true" />

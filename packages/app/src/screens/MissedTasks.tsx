@@ -36,7 +36,7 @@ export function MissedTasks({ tasks, drag }: { tasks: readonly Task[]; drag?: 'h
 
   return (
     <section aria-label="Missed">
-      <GroupHeading title="Missed" count={tasks.length} tone="overdue">
+      <GroupHeading title="Missed" tasks={tasks} tone="overdue">
         {keepable.length > 0 && (
           <Button
             variant="quiet" icon={<Pin size={16} />}

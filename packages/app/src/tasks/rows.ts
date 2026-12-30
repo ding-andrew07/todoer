@@ -104,6 +104,10 @@ export function flatNodes(state: State, tasks: readonly Task[], isFolded: (task:
   return nodes.filter((node) => !below.has(node.task.id));
 }
 
+/** The tasks that have something to fold, at any depth. */
+export const foldable = (nodes: readonly TaskNode[], hasMore: (task: Task) => boolean = () => false): Task[] =>
+  nodes.flatMap(({ task, children }) => (children.length > 0 || hasMore(task) ? [task, ...foldable(children, hasMore)] : []));
+
 /** The index after the last row of the tree that starts at `index`. */
 export function treeEnd(rows: readonly Row[], index: number): number {
   const { depth } = rows[index]!;

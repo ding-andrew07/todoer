@@ -17,7 +17,7 @@ System UI font. Body 14/20. Page title 26 bold. Section heading 14 bold. Meta li
 
 ## Task row
 Checkbox at the column's left edge, title 27px in. The checkbox is a ring. Reminders (turned off for now, see `packages/app/src/features.ts`) look like pinned notes everywhere in the app: a pin on a rounded square instead of the ring, on a teal panel (#4fc1b6 at 11%) instead of a line below. One line = 43px tall; with a meta line = 58px. 1px divider under each row. Drag handle appears 30px left of the checkbox on hover, the collapse chevron sits in the same gutter for parents. Hover actions at the right: edit, date, more. Subtasks indent 28px. Description preview is one line, secondary color. In Home, the project name and icon sit at the right of the meta line.
-Section heading: chevron in the gutter, bold name, faint count, more button right, divider below; 60px gap above. "Add task" row (coral plus, faint text) ends each group.
+Section heading: chevron in the gutter, bold name, faint count, button to collapse or expand all subtasks (only when there are any), more button right, divider below; 60px gap above. "Add task" row (coral plus, faint text) ends each group.
 
 ## Menus and dialogs
 - Task menu 248px wide, 32px items with icon left and shortcut right, grouped by dividers: Add above, Add below | Edit | Date: row of icon buttons (today, tomorrow, next week, more) | Priority: row of 4 flags | Deadline, Alerts, Keep as reminder | Move to, Duplicate, Copy link | Delete (red).
@@ -28,7 +28,7 @@ Section heading: chevron in the gutter, bold name, faint count, more button righ
 - Selection toolbar: bottom center pill: "N selected", Date, Priority, Move to, Delete, more.
 
 ## Board
-Columns 260px wide with 34px gaps (dragging a gap changes one column, Display > Section width all of them), starting with "(No Section)". A card that would take in the dragged one has a 2px coral edge and a coral tint; its top and bottom quarter (16px at most) mean the gap. Heading, count, more. Cards #282828, radius 10, padding 12, 10px apart, same content as a row. A section dropped above or below another shares its column; each gets the height it needs, and the long ones scroll when there is not enough. "Add task" under each; "Add section" after the last.
+Columns 260px wide with 34px gaps (dragging a gap changes one column, Display > Section width all of them), starting with "(No Section)". A card that would take in the dragged one has a 2px coral edge and a coral tint; its top and bottom quarter (16px at most) mean the gap. Heading, count, collapse or expand all subtasks, more. Cards #282828, radius 10, padding 12, 10px apart, same content as a row. A section dropped above or below another shares its column; each gets the height it needs, and the long ones scroll when there is not enough. "Add task" under each; "Add section" after the last.
 
 ## People
 A person's card has a 26px circle with initials, its ring in the priority color, instead of the checkbox; below the name the faint line "Met Jun 29 · 6 months ago", then "Time to reach out" in the orange of tomorrow. The pill counts next steps and contacts, and folds both: next steps with their checkboxes, then contacts with 19px round type icons in the same column, joined by a line, notes cut after 3 lines. In the dialog: circle 36px, name, About; Next time; Timeline with 28px round type icons joined by a line. Right column begins with Last contact, Last met, Keep in touch. Fields people have no use for (date, deadline, alerts, reminder) show only when set.

@@ -10,6 +10,7 @@ import { deadlineOn, setDay } from '../quickadd/index.ts';
 import { act } from '../shell/actions.ts';
 import { openQuickAdd } from '../shell/dialogs.ts';
 import { useShortcut } from '../shell/shortcuts.ts';
+import { FoldGroup } from '../tasks/FoldAll.tsx';
 import { listsIn } from '../tasks/lists.ts';
 import { nestAt } from '../tasks/nest.ts';
 import { live, moveTasksTo, sayUndated } from '../tasks/task-actions.ts';
@@ -227,7 +228,10 @@ function Column({ project, group, mark, menuOf }: ColumnProps): ReactNode {
         onContextMenu={section ? (event) => openContextMenu(event, label, menuOf(section)) : undefined}
       >
         <h2>{title}</h2>
-        <span className={css.count}><span className="visually-hidden">Tasks: </span>{nodes.filter((node) => node.task.completedAt === null).length}</span>
+        <div className={css.about}>
+          <span><span className="visually-hidden">Tasks: </span>{nodes.filter((node) => node.task.completedAt === null).length}</span>
+          <FoldGroup group={group} />
+        </div>
         {/* Lists have no "Add task" row on phones. */}
         {phone && start && <IconButton label={`${addLabel(group)} to ${title}`} onClick={() => openQuickAdd(start)}><Plus size={18} /></IconButton>}
         {section && (

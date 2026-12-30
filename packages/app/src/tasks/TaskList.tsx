@@ -16,7 +16,8 @@ import type { MenuEntry } from '../ui/index.ts';
 import { topLayerId, useLayerId } from '../ui/layers.tsx';
 import { isDragging } from './drag-state.ts';
 import { DragLayer } from './DragLayer.tsx';
-import { focusRow, pruneSelection, registerList, setCurrent, setUnfolded, startFolding, useFolding, useIsLeader, useLeaving, useUnfolded } from './lists.ts';
+import { FoldGroup } from './FoldAll.tsx';
+import { flatPlace, focusRow, pruneSelection, registerList, setCurrent, setUnfolded, startFolding, useFolding, useIsLeader, useLeaving, useUnfolded } from './lists.ts';
 import type { AddProps, ListHandle } from './lists.ts';
 import { flatNodes, flatten, keepFolding, keepLeaving, treeEnd } from './rows.ts';
 import type { GroupRows, Row } from './rows.ts';
@@ -50,6 +51,8 @@ export interface TaskListOptions {
   lookOnly?: boolean;
   /** Entries for the menu of a section heading; the list shows its "more" button when given. */
   sectionMenu?: (section: Section) => MenuEntry[];
+  /** Each group gets a button that folds or unfolds all its subtasks. */
+  foldAll?: boolean;
   /** Shown when there is no task at all. */
   empty?: ReactNode;
   /** The task whose subtasks the list shows; tasks dropped at the top level become its subtasks. */
@@ -92,7 +95,7 @@ export function TaskList({ groups, tasks, options }: TaskListProps): ReactNode {
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   // Lists made of groups share a screen by group, so the list and the board find each other's editors.
   const [place] = useState(() => (options.parentId !== undefined ? `${UNDER_TASK}${options.parentId} `
-    : `${routeHash(getLocation().route ?? { name: 'home' })} ${groups ? '' : `${options.label} `}`));
+    : groups ? `${routeHash(getLocation().route ?? { name: 'home' })} ` : flatPlace(options.label)));
   const [editors, setEditors] = useState<readonly Editor[]>(() => (phone ? [] : keptEditors(place, groups)));
   const cards = options.look === 'cards';
 
@@ -152,9 +155,9 @@ export function TaskList({ groups, tasks, options }: TaskListProps): ReactNode {
       if (group && row) open({ key: `edit ${id}`, group: group.key, at: { instead: id }, depth: row.depth, props: { taskId: id }, from: id });
     };
     list.fold = (task, fold) => {
-      if (!flat) return setCollapsed(task, fold);
-      startFolding(task.id, fold ? 'out' : 'in');
-      setUnfolded(place + task.id, !fold);
+      if (!flat) return setCollapsed([task], fold);
+      startFolding([task.id], fold ? 'out' : 'in');
+      setUnfolded([place + task.id], !fold);
     };
     list.addNextTo = (id, side) => {
       const group = rows.find((g) => g.rows.some((r) => r.id === id));
@@ -248,6 +251,7 @@ export function TaskList({ groups, tasks, options }: TaskListProps): ReactNode {
             </button>
             <h2>{title}</h2>
             {group.count > 0 && <span className={css.count}><span className="visually-hidden">Open tasks: </span>{group.count}</span>}
+            {options.foldAll && group.open && <FoldGroup group={group.group} />}
             {section && options.sectionMenu && (
               <IconButton
                 label={`Menu for ${title}`} className={css.more} aria-haspopup="menu"
@@ -258,6 +262,7 @@ export function TaskList({ groups, tasks, options }: TaskListProps): ReactNode {
             )}
           </div>
         )}
+        {title === '' && options.foldAll && <div className={css.foldAll}><FoldGroup group={group.group} text /></div>}
         {items.length > 0 && <ul>{items}</ul>}
         {addable && (
           <button type="button" className={css.add} onClick={() => add(group, 'bottom')}>

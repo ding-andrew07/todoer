@@ -23,7 +23,7 @@
 .heading { display: flex; flex: none; align-items: center; gap: 8px; min-height: 36px; padding: 0 2px; }
 .heading h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; white-space: nowrap; }
 .movable { cursor: grab; }
-.count { flex: 1; color: var(--text-faint); }
+.about { display: flex; flex: 1; align-items: center; gap: 8px; color: var(--text-faint); }
 
 .cards { position: relative; flex: 1; min-height: 0; margin: 0 -6px; padding: 6px 6px 12px; overflow: hidden auto; border-radius: var(--radius-large); }
 .over .cards { background: var(--hover); }
@@ -57,7 +57,7 @@
 
 @media (max-width: 639px) {
   .heading { gap: 16px; min-height: 44px; padding-right: 8px; }
-  .count { margin-left: -8px; }
+  .about { gap: 16px; margin-left: -8px; }
   .board { gap: 16px; margin: 0 -16px; padding: 0 16px; scroll-padding: 16px; scroll-snap-type: x proximity; }
   .stack, .newColumn { flex-basis: min(300px, 82vw); scroll-snap-align: start; }
   .edge { display: none; }

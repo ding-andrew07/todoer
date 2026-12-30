@@ -23,7 +23,7 @@ export function Home(): ReactNode {
       <p className={css.subtitle}>{dayTitle(date)}</p>
       <div className={css.home}>
         <section aria-label="Due today">
-          <GroupHeading title="Due today" count={today.length} />
+          <GroupHeading title="Due today" tasks={today} />
           {today.length === 0 && (missed.length > 0
             ? <p className={css.hint}>Nothing is due today. A few things from earlier are waiting below.</p>
             : (
@@ -48,7 +48,7 @@ function Reminders({ tasks }: { tasks: readonly Task[] }): ReactNode {
   const phone = useIsPhone();
   return (
     <section aria-label="Reminders">
-      <GroupHeading title="Reminders" count={tasks.length} tone="reminder" icon={<Pin size={15} aria-hidden="true" />}>
+      <GroupHeading title="Reminders" tasks={tasks} tone="reminder" icon={<Pin size={15} aria-hidden="true" />}>
         {phone && (
           <Button variant="quiet" icon={<Plus size={16} />} onClick={() => openQuickAdd({ reminder: true })}>Add reminder</Button>
         )}

@@ -10,6 +10,8 @@
 .head .fold { left: -26px; top: 6px; }
 .count { color: var(--text-faint); font-size: 12px; }
 .more { margin-left: auto; }
+/* Tasks without a heading: in the space below the title of the page. */
+.foldAll { display: flex; justify-content: flex-end; margin: -12px -8px 0 0; }
 
 .row {
   position: relative;

@@ -102,9 +102,9 @@ export function setReminder(tasks: readonly Task[], reminder: boolean): void {
   );
 }
 
-export function setCollapsed(task: Task, collapsed: boolean): void {
-  startFolding(task.id, collapsed ? 'out' : 'in');
-  adjust({ type: 'task.update', id: task.id, fields: { collapsed } });
+export function setCollapsed(tasks: readonly Task[], collapsed: boolean): void {
+  startFolding(tasks.map((t) => t.id), collapsed ? 'out' : 'in');
+  adjust(batch(tasks.map((t) => ({ type: 'task.update', id: t.id, fields: { collapsed } }))));
 }
 
 export function duplicateTasks(tasks: readonly Task[]): void {

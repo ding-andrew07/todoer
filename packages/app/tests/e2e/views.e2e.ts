@@ -242,6 +242,52 @@ test('home: subtasks open and shut below their task', async ({ page, open, serve
   await expect.poll(() => ids(missed)).toEqual(['invoice', 'oven', 'badge-form', 'badge']);
 });
 
+test('home: a button for each group opens and shuts all its subtasks', async ({ page, open, server }) => {
+  server.run({ type: 'task.add', id: 'badge-photo', title: 'Take a photo', parentId: 'badge' });
+  server.run({ type: 'task.add', id: 'badge-light', title: 'Find good light', parentId: 'badge-photo' });
+  server.run({ type: 'task.add', id: 'oven-foil', title: 'Buy foil', parentId: 'oven' });
+  server.run({ type: 'task.add', id: 'survey-chart', title: 'Draw a chart', parentId: 'survey' });
+  await open('#/home');
+  const group = (name: string): Locator => page.getByRole('region', { name });
+  const all = (name: string, does: string): Locator => group(name).getByRole('button', { name: `${does} all subtasks` });
+  const today = await ids(group('Due today'));
+  await all('Missed', 'Expand').click();
+  await expect.poll(() => ids(group('Missed'))).toEqual(['invoice', 'oven', 'oven-foil', 'badge', 'badge-photo', 'badge-light']);
+  // Only this group, and not what is folded in the project.
+  expect(await ids(group('Due today'))).toEqual(today);
+  await expect(pill(group('Upcoming'), 'survey-chart')).toHaveCount(0);
+  await all('Upcoming', 'Expand').click();
+  await expect(pill(group('Upcoming'), 'survey-chart')).toBeVisible();
+  await expect(all('Due today', 'Expand')).toBeVisible();
+
+  // With only some open, it shuts those first.
+  await pill(group('Missed'), 'badge').getByRole('button', { name: '0 of 1 subtasks done' }).click();
+  await expect(pill(group('Missed'), 'badge-photo')).toHaveCount(0);
+  await all('Missed', 'Collapse').click();
+  await expect.poll(() => ids(group('Missed'))).toEqual(['invoice', 'oven', 'badge']);
+  await expect(all('Missed', 'Expand')).toBeVisible();
+  expect(task(server, 'badge').collapsed).toBe(false);
+});
+
+test('list: a button for each section opens and shuts all its subtasks', async ({ page, open, server }) => {
+  server.run({ type: 'task.add', id: 'badge-photo', title: 'Take a photo', parentId: 'badge' });
+  await open('#/project/work');
+  const meetings = page.getByRole('region', { name: 'Meetings' });
+  const shown = await ids(meetings);
+  expect(shown).toEqual(expect.arrayContaining(['review-room', 'review-costs']));
+  await meetings.getByRole('button', { name: 'Collapse all subtasks' }).click();
+  await expect.poll(() => ids(meetings)).toEqual(['standup', 'review', 'oneonone']);
+  await expect.poll(() => [task(server, 'review').collapsed, task(server, 'review-numbers').collapsed]).toEqual([true, true]);
+  await meetings.getByRole('button', { name: 'Expand all subtasks' }).click();
+  await expect.poll(() => ids(meetings)).toEqual(shown);
+  // None where there is nothing to fold, and one for the tasks outside of sections, which have no heading.
+  await expect(page.getByRole('region', { name: 'Reports' }).getByRole('button', { name: /all subtasks/ })).toHaveCount(0);
+  await expect(pill(page, 'badge-photo')).toBeVisible();
+  await page.locator('[data-group="none"]').getByRole('button', { name: 'Collapse all subtasks' }).click();
+  await expect(pill(page, 'badge-photo')).toHaveCount(0);
+  await expect(pill(page, 'review-room')).toBeVisible();
+});
+
 test('home: a reminder with open subtasks is dragged as a whole, and past one', async ({ page, open, server }) => {
   test.skip(!REMINDERS, 'Reminders are turned off');
   server.run({ type: 'task.add', id: 'ask', title: 'Ask when', parentId: 'neighbor' });
@@ -830,6 +876,19 @@ test('board: the subtask count shows and hides the subtasks in the card', async 
 
   await page.getByRole('checkbox', { name: 'Complete Try the spam filter' }).click();
   await expect(pill(doing, 'forms').getByRole('button', { name: '1 of 2 subtasks done' })).toBeVisible();
+});
+
+test('board: a button for each section opens and shuts all its subtasks', async ({ page, open, server }) => {
+  server.run({ type: 'task.add', id: 'redirects-list', title: 'Export the list', parentId: 'redirects' });
+  await open('#/project/website');
+  const doing = column(page, 'doing');
+  await expect.poll(() => ids(doing)).toEqual(['forms', 'forms-spam', 'redirects', 'redirects-list']);
+  await doing.getByRole('button', { name: 'Collapse all subtasks' }).click();
+  await expect.poll(() => ids(doing)).toEqual(['forms', 'redirects']);
+  await expect.poll(() => [task(server, 'forms').collapsed, task(server, 'redirects').collapsed]).toEqual([true, true]);
+  await doing.getByRole('button', { name: 'Expand all subtasks' }).click();
+  await expect.poll(() => ids(doing)).toEqual(['forms', 'forms-spam', 'redirects', 'redirects-list']);
+  await expect(column(page, 'todo').getByRole('button', { name: /all subtasks/ })).toHaveCount(0);
 });
 
 test('board: cards stay whole, and subtasks can be dragged out of them', async ({ page, open, server }) => {

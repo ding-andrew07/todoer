@@ -21,6 +21,7 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 - [x] Meta line: due date (today green, tomorrow orange, overdue red, this week purple, later grey), repeat icon, alert icon, deadline ("In 6 days", with a time "In 6 days, 3:00 PM"; red once passed), subtask count "0/2"
 - [x] Hover: drag handle on the left; edit, date, more on the right
 - [x] The subtask count is a button that slides the subtasks open and shut, in lists and in board cards, which show their subtasks (Todoer's own choice). On Home and in the Calendar list they are shut at first
+- [x] A button next to the name of each section, in lists, on boards and for the groups on Home, collapses or expands all its subtasks (Todoer's own choice)
 - [x] Subtasks indented and collapsible; completing a parent completes its subtasks
 - [x] Right-click menu: add above/below, edit, date row (today, tomorrow, next week, more), priority row, deadline, alerts, move to, duplicate, copy link, delete
 - [x] Ctrl+click or X selects several; bottom toolbar offers date, move, priority, complete, delete

@@ -7,12 +7,12 @@
   min-height: 40px;
   border-bottom: 1px solid var(--divider);
 }
-.groupHeading h2 { flex: 1; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.groupHeading h2 { font-size: 14px; line-height: 20px; white-space: nowrap; }
 .count { margin-left: 8px; color: var(--text-faint); font-weight: 400; }
 .overdue { color: var(--date-overdue); }
 .reminder { color: var(--reminder); }
 .groupHeading h2 > svg { margin: -2px 6px 0 0; vertical-align: middle; }
-.groupActions { display: flex; flex-wrap: wrap; margin-right: -8px; }
+.groupActions { display: flex; flex-wrap: wrap; margin: 0 -8px 0 auto; }
 
 .home { display: flex; flex-direction: column; gap: 36px; }
 .subtitle { margin: -8px 0 20px; color: var(--text-faint); }
@@ -43,9 +43,10 @@
 .dialogForm .formButtons { justify-content: flex-end; }
 
 @media (max-width: 639px) {
+  .groupHeading { min-height: 44px; }
   .groupActions { width: 100%; margin: 0 -8px; }
   .groupActions button { min-height: 44px; padding: 0 8px; font-size: 13px; }
-  .groupActions:has(> button:only-child) { width: auto; }
+  .groupActions:has(> button:only-child) { width: auto; margin-left: auto; }
   /* Without icons all three fit on one line. */
   .groupActions svg { display: none; }
 }

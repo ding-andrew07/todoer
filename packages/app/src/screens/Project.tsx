@@ -122,6 +122,7 @@ function ListLayout({ project, groups, noTasks }: {
             addLabel,
             groupTitle: (group) => groupTitle(view, group, today),
             sectionMenu,
+            foldAll: true,
           }}
         />
       </SectionDrag>

@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Id, Task } from '@todoer/core';
 import type { QuickAddProps } from '../quickadd/QuickAdd.tsx';
+import { getLocation, routeHash } from '../shell/router.ts';
 import type { GroupRows, Row } from './rows.ts';
 import type { TaskListOptions } from './TaskList.tsx';
 
@@ -195,18 +196,21 @@ const FOLD_MS = 240;
 type Folding = ReadonlyMap<Id, 'in' | 'out'>;
 let folding: Folding = new Map();
 const foldingChanged = createSignal();
-const foldTimers = new Map<Id, ReturnType<typeof setTimeout>>();
+/** The latest folding of each task, as one can be folded again before it has come to rest. */
+const foldRuns = new Map<Id, object>();
 
-/** The subtasks of a task slide in or out. Folding that comes from another device just happens. */
-export function startFolding(id: Id, way: 'in' | 'out'): void {
-  clearTimeout(foldTimers.get(id));
-  folding = new Map(folding).set(id, way);
+/** The subtasks of these tasks slide in or out. Folding that comes from another device just happens. */
+export function startFolding(ids: readonly Id[], way: 'in' | 'out'): void {
+  const run = {};
+  for (const id of ids) foldRuns.set(id, run);
+  folding = new Map([...folding, ...ids.map((id) => [id, way] as const)]);
   foldingChanged.emit();
-  foldTimers.set(id, setTimeout(() => {
-    foldTimers.delete(id);
-    folding = new Map([...folding].filter(([other]) => other !== id));
+  setTimeout(() => {
+    const ended = new Set(ids.filter((id) => foldRuns.get(id) === run));
+    for (const id of ended) foldRuns.delete(id);
+    folding = new Map([...folding].filter(([id]) => !ended.has(id)));
     foldingChanged.emit();
-  }, FOLD_MS));
+  }, FOLD_MS);
 }
 
 /**
@@ -216,10 +220,15 @@ export function startFolding(id: Id, way: 'in' | 'out'): void {
 let unfolded: ReadonlySet<string> = new Set();
 const unfoldedChanged = createSignal();
 
-export function setUnfolded(key: string, open: boolean): void {
+/** What the keys of such a list on the present screen begin with. */
+export const flatPlace = (label: string): string => `${routeHash(getLocation().route ?? { name: 'home' })} ${label} `;
+
+export function setUnfolded(keys: readonly string[], open: boolean): void {
   const next = new Set(unfolded);
-  if (open) next.add(key);
-  else next.delete(key);
+  for (const key of keys) {
+    if (open) next.add(key);
+    else next.delete(key);
+  }
   unfolded = next;
   unfoldedChanged.emit();
 }
