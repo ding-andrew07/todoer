@@ -1,5 +1,5 @@
 import { addMonths, diffDays } from './dates.ts';
-import { deviceLocalDate } from './select.ts';
+import { deviceLocalDate, isActive } from './select.ts';
 import type { ToLocalDate } from './select.ts';
 import { compareOrder, isPerson, locate } from './store.ts';
 import type { Contact, ContactKind, Id, ISODate, State, Task } from './types.ts';
@@ -50,6 +50,16 @@ export function reachOutDate(state: State, person: Task, toLocalDate: ToLocalDat
 export function reachOutDue(state: State, person: Task, today: ISODate, toLocalDate: ToLocalDate = deviceLocalDate): boolean {
   const date = reachOutDate(state, person, toLocalDate);
   return date !== null && date <= today;
+}
+
+/** The people it is time to be in touch with again, those waiting longest first. */
+export function peopleToReach(state: State, today: ISODate, toLocalDate: ToLocalDate = deviceLocalDate): Task[] {
+  return [...state.tasks.values()]
+    .filter((t) => t.keepInTouch !== null && isPerson(state, t) && isActive(state, t))
+    .map((person) => ({ person, since: reachOutDate(state, person, toLocalDate) }))
+    .filter((p): p is { person: Task; since: ISODate } => p.since !== null && p.since <= today)
+    .sort((a, b) => (a.since === b.since ? compareOrder(a.person, b.person) : a.since < b.since ? -1 : 1))
+    .map(({ person }) => person);
 }
 
 /** The person a task is a next step for, at any depth, or null. */

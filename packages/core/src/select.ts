@@ -221,6 +221,9 @@ function viewOrder(state: State, view: ViewOptions): Compare {
 
 // ---------- Home ----------
 
+/** The day that decides where a task is on Home: once it has a date, that says when it will be done. */
+const homeDay = (task: Task): ISODate | null => dueDay(task) ?? deadlineDay(task);
+
 export interface HomeView {
   today: Task[];
   missed: Task[];
@@ -229,15 +232,16 @@ export interface HomeView {
 
 /**
  * Both lists go by priority. Within one the user's own arrangement comes first; tasks not arranged yet
- * follow, in Missed the oldest first.
+ * follow, in Missed the oldest first. A task without a date is missed once the day of its deadline is over.
  */
 export function homeView(state: State, now: Now): HomeView {
   const today: Task[] = [];
   const missed: Task[] = [];
   const reminders: Task[] = [];
   for (const task of state.tasks.values()) {
-    const day = dueDay(task);
+    const day = homeDay(task);
     if (!task.reminder && (day === null || day > now.date)) continue;
+    if (!task.reminder && dueDay(task) === null && day === now.date) continue;
     if (!isActive(state, task)) continue;
     if (task.reminder) reminders.push(task);
     else if (day === now.date) today.push(task);
@@ -247,7 +251,7 @@ export function homeView(state: State, now: Now): HomeView {
   // "~" sorts after any key, which puts tasks without one last.
   const arranged: Compare = (a, b) => a.priority - b.priority || compareText(a.homeOrder ?? '~', b.homeOrder ?? '~');
   today.sort((a, b) => arranged(a, b) || manual(a, b));
-  missed.sort((a, b) => arranged(a, b) || compareText(dueDay(a)!, dueDay(b)!) || manual(a, b));
+  missed.sort((a, b) => arranged(a, b) || compareText(homeDay(a)!, homeDay(b)!) || manual(a, b));
   return { today, missed, reminders: sortReminders(reminders) };
 }
 

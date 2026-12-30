@@ -1,11 +1,12 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
-import { addDays, DEFAULT_VIEW, parseDue, weekday } from '@todoer/core';
+import { addDays, applyPatches, DEFAULT_VIEW, emptyState, parseDue, weekday } from '@todoer/core';
 import type { TaskGroup, ViewOptions } from '@todoer/core';
 import { applyPicked } from '../src/quickadd/when.ts';
 import { addMonths, allDay, dayHeading, shortDate, startOfWeek, step, timeLabel } from '../src/screens/calendar/dates.ts';
 import { calendarDays } from '../src/screens/calendar/entries.ts';
 import { moveCommand } from '../src/screens/calendar/DayDrag.tsx';
+import { lanes } from '../src/screens/calendar/lanes.ts';
 import { activity, WEEKS } from '../src/screens/activity.ts';
 import { addTo, groupTitle, isChanged, RESET } from '../src/screens/view-options.ts';
 import { sampleSeed, SeedBuilder, TEST_NOW } from '../tests/e2e/seed.ts';
@@ -153,5 +154,44 @@ describe('groups of the Display menu', () => {
     expect(isChanged(view({ filterDeadline: 'none' }))).toBe(true);
     const after = { ...changed, filterDeadline: 'week' as const, ...RESET };
     expect([isChanged(after), after.layout]).toEqual([false, 'board']);
+  });
+});
+
+describe('the week by the hour', () => {
+  const show = (...starts: number[]): string => lanes(starts, 30).map(({ lane, of }) => `${lane}/${of}`).join(' ');
+
+  test('tasks close in time stand beside each other', () => {
+    expect(show(0, 30, 60)).toBe('0/1 0/1 0/1');
+    expect(show(0, 0, 15, 30, 100)).toBe('0/3 1/3 2/3 0/3 0/1');
+    expect(show()).toBe('');
+  });
+
+  test('none covers another', () => fc.assert(fc.property(fc.array(fc.integer({ min: 0, max: 95 }), { maxLength: 30 }), (quarters) => {
+    const starts = quarters.map((q) => q * 15).sort((a, b) => a - b);
+    const places = lanes(starts, 30);
+    for (const [i, a] of places.entries()) {
+      expect(a.lane).toBeLessThan(a.of);
+      for (const [j, b] of places.entries()) {
+        if (j <= i || starts[j]! >= starts[i]! + 30) continue;
+        expect(b.lane).not.toBe(a.lane);
+        expect(b.of).toBe(a.of);
+      }
+    }
+  })));
+
+  test('a drop sets the time, and on the whole day takes it away', () => {
+    const b = new SeedBuilder();
+    b.run({ type: 'project.add', id: 'p', name: 'P' });
+    b.run({ type: 'task.add', id: 'a', title: 'A', projectId: 'p', due: allDay(TODAY), deadline: '2026-03-20' });
+    b.run({ type: 'task.add', id: 'r', title: 'R', projectId: 'p', due: parseDue('every day at 9am', { date: TODAY, time: '08:00' }) });
+    const tasks = applyPatches(emptyState(), b.seed.patches).tasks;
+    const [a, r] = [tasks.get('a')!, tasks.get('r')!];
+    expect(moveCommand(a, 'due', TODAY, '15:30')).toMatchObject({ fields: { due: { date: `${TODAY}T15:30` }, alerts: [{ minutesBefore: 30 }] } });
+    expect(moveCommand(a, 'due', TODAY, null)).toBeNull();
+    expect(moveCommand(a, 'deadline', '2026-03-21', '17:00')).toMatchObject({ fields: { deadline: '2026-03-21T17:00' } });
+    // Only this occurrence moves, the rule stays.
+    expect(moveCommand(r, 'due', TODAY, '10:15')).toMatchObject({ fields: { due: { date: `${TODAY}T10:15`, string: r.due!.string, recurring: true } } });
+    expect(moveCommand(r, 'due', TODAY, '09:00')).toBeNull();
+    expect(moveCommand(r, 'due', TODAY, null)).toMatchObject({ fields: { due: { date: TODAY, recurring: true } } });
   });
 });

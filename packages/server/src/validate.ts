@@ -65,10 +65,10 @@ const description = text(200_000);
 const label = text(100);
 
 const due = shape<Due>({ date: either(date, dateTime), string: text(1000), recurring: bool });
+const minutes: Check = (v) => Number.isSafeInteger(v) && Math.abs(v as number) <= 1e9;
 const alert = either(
-  shape<Extract<Alert, { type: 'relative' }>>({
-    id, type: oneOf('relative'), minutesBefore: (v) => Number.isSafeInteger(v) && Math.abs(v as number) <= 1e9,
-  }),
+  shape<Extract<Alert, { type: 'relative' }>>({ id, type: oneOf('relative'), minutesBefore: minutes }),
+  shape<Extract<Alert, { type: 'deadline' }>>({ id, type: oneOf('deadline'), minutesBefore: minutes }),
   shape<Extract<Alert, { type: 'absolute' }>>({ id, type: oneOf('absolute'), at: dateTime }),
 );
 const months: Check = (v) => Number.isSafeInteger(v) && (v as number) >= 1 && (v as number) <= 120;

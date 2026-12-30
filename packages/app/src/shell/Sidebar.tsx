@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import {
   Archive, CalendarDays, ChevronRight, CircleCheck, CirclePlus, Ellipsis, House, PanelLeft, Plus, Search,
-  Settings as SettingsIcon,
+  Settings as SettingsIcon, Trash2,
 } from 'lucide-react';
 import { DndContext, MouseSensor, pointerWithin, TouchSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core';
@@ -99,6 +99,9 @@ export function Sidebar({ onLeave }: { onLeave?: () => void }): ReactNode {
         </button>
         <a className={css.bottomLink} {...linkTo({ name: 'completed' }, onLeave)} aria-label="Completed" {...tip('Completed')}>
           <CircleCheck size={18} />
+        </a>
+        <a className={css.bottomLink} {...linkTo({ name: 'deleted' }, onLeave)} aria-label="Recently deleted" {...tip('Recently deleted')}>
+          <Trash2 size={18} />
         </a>
       </div>
     </nav>

@@ -10,7 +10,7 @@ import { act } from '../shell/actions.ts';
 import { confirm, openDatePicker } from '../shell/dialogs.ts';
 import { cx, Dialog, IconButton, openMenu, Popover, ProjectIcon, showToast, tip, useClickAway } from '../ui/index.ts';
 import type { MenuEntry } from '../ui/index.ts';
-import { addCommand, choose, clear, cut, draftOf, editCommands, editText, ignore, isForPerson, newDraft, removeAlert, resolve } from './draft.ts';
+import { addCommand, addLineCommands, choose, clear, cut, draftOf, editCommands, editText, ignore, isForPerson, newDraft, removeAlert, resolve } from './draft.ts';
 import type { Draft, Part } from './draft.ts';
 import { SectionMark } from './MovePicker.tsx';
 import { forget, getKept, keep } from './kept.ts';
@@ -171,24 +171,43 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
       close();
       return;
     }
-    const id = newId();
+    add([addCommand(draft, state, now, { id: newId(), position, newId })]);
+  };
+
+  /** Runs what was made here, and closes or gets ready for the next one. */
+  const add = (commands: ReturnType<typeof addLineCommands>): void => {
     const { projectId, sectionId } = resolve(first, state, now).place;
-    const elsewhere = task.place.projectId !== projectId || task.place.sectionId !== sectionId;
-    const command = addCommand(draft, state, now, { id, position, newId });
+    const here = commands.filter((c) => c.projectId === projectId && (c.sectionId ?? null) === sectionId);
+    const [{ projectId: toProject, sectionId: toSection }] = commands as [(typeof commands)[0]];
+    const together = commands.every((c) => c.projectId === toProject && c.sectionId === toSection);
+    const count = commands.length;
+    const what = `${count === 1 ? '' : `${count} `}${count === 1 ? noun : person ? 'people' : 'tasks'} added`;
+    const message = `${what[0]!.toUpperCase()}${what.slice(1)}${together ? ` to ${nameOf(toProject!, toSection ?? null)}` : ''}`;
     // Before the task appears: that may give this editor a new place, where it would start with the kept text again.
     if (keepAs) forget(keepAs.id);
     // In a list the new row itself is the answer.
-    act(command, variant === 'dialog' || elsewhere ? `${person ? 'Person' : 'Task'} added to ${placeName}` : undefined);
+    act(count === 1 ? commands[0]! : { type: 'batch', commands }, variant === 'dialog' || here.length < count ? message : undefined);
     if (variant === 'dialog') {
       close();
       return;
     }
     // The next one goes below this one, not above it.
-    if (!elsewhere && (position === 'top' || (typeof position === 'object' && 'after' in position))) setPosition({ after: id });
+    const last = here.at(-1);
+    if (last && (position === 'top' || (typeof position === 'object' && 'after' in position))) setPosition({ after: last.id! });
     const next = newDraft({ ...start, title: '' }, state);
     setFirst(next);
     setDraft(next);
     field.current?.focus();
+  };
+
+  const addLines = async (lines: string[], join: () => void): Promise<void> => {
+    const what = `${lines.length} ${person ? 'people' : 'tasks'}`;
+    const yes = await confirm({
+      title: `Add ${what}?`, body: `You pasted ${lines.length} lines. Each can become a ${noun} of its own.`,
+      confirmLabel: `Add ${what}`, cancelLabel: `As one ${noun}`,
+    });
+    if (yes) add(addLineCommands(draft, lines, client.getState(), now, { position, newId }));
+    else join();
   };
 
   const asking = useRef(false);
@@ -234,7 +253,11 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
 
   const project = state.projects.get(task.place.projectId);
   const section = task.place.sectionId === null ? undefined : state.sections.get(task.place.sectionId);
-  const placeName = `${project?.name ?? INBOX_NAME}${section ? ` / ${section.name}` : ''}`;
+  const nameOf = (projectId: Id, sectionId: Id | null): string => {
+    const inSection = sectionId === null ? undefined : state.sections.get(sectionId);
+    return `${state.projects.get(projectId)?.name ?? INBOX_NAME}${inSection ? ` / ${inSection.name}` : ''}`;
+  };
+  const placeName = nameOf(task.place.projectId, task.place.sectionId);
   const parent = task.place.parentId === null ? undefined : state.tasks.get(task.place.parentId);
 
   const pickPlace = (anchor: Element): void => void openMovePicker(anchor, {
@@ -250,7 +273,7 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
     value: task.priority, onPick: (p) => pick('priority', p),
   });
   const pickAlerts = (anchor: Element): void => void openAlertsPicker(anchor, {
-    value: task.alerts.map((a): Alert => ('id' in a ? a : { ...a, id: newId() })), due: task.due,
+    value: task.alerts.map((a): Alert => ('id' in a ? a : { ...a, id: newId() })), due: task.due, deadline: task.deadline,
     onChange: (alerts) => change((d) => choose(d, 'alerts', alerts, client.getState(), now)),
   });
   const openMore = (event: MouseEvent<HTMLElement>): void => {
@@ -281,6 +304,7 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
           field={field} value={draft.text} tokens={task.tokens} marker={shown?.start ?? null} onMarker={setMarker}
           onEdit={(text, at) => { change((d) => editText(d, text, at)); setCaret(at); }}
           onCaret={setCaret} onToken={(token) => change((d) => ignore(d, token))}
+          onLines={editing ? undefined : (lines, join) => void addLines(lines, join)}
           onSubmit={save} onKeyDown={onFieldKey} focus={variant === 'inline' && !kept}
           label={person ? 'Name' : undefined} listId={shown ? listId : undefined} activeId={shown ? optionId(listId, active) : undefined}
         />
@@ -336,7 +360,8 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
             return (
               <Chip
                 key={label} name="alert" label={label} icon={<AlarmClock size={16} />} onOpen={pickAlerts}
-                title={alert.type === 'relative' && !task.due?.date.includes('T') ? 'Needs a time to count from' : undefined}
+                title={alert.type === 'relative' && !task.due?.date.includes('T') ? 'Needs a time to count from'
+                  : alert.type === 'deadline' && !task.deadline ? 'Needs a deadline to count from' : undefined}
                 onRemove={() => { change((d) => removeAlert(d, alert, client.getState(), now)); field.current?.focus(); }}
               />
             );

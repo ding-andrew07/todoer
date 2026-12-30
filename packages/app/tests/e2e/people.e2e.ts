@@ -159,6 +159,31 @@ test('keep in touch marks people when it is time', async ({ page, open, server }
   await expect(card(page, 'ann')).toHaveCount(0);
 });
 
+test('Home has a line with who it is time to be in touch with, which can be turned off', async ({ page, open, server }) => {
+  server.run({ type: 'batch', commands: [
+    { type: 'section.update', id: 'net', fields: { people: true } },
+    { type: 'task.update', id: 'ann', fields: { keepInTouch: 1 } }, { type: 'task.update', id: 'bo', fields: { keepInTouch: 6 } },
+    { type: 'contact.add', id: 'c1', personId: 'ann', date: '2026-02-01', kind: 'met' }, { type: 'contact.add', id: 'c2', personId: 'bo', date: '2026-02-01', kind: 'met' },
+  ] });
+  await open('#/home');
+  const line = page.getByRole('region', { name: 'Time to reach out' });
+  await expect(line.getByRole('button', { name: /Ann Lee/ })).toContainText('5 weeks ago');
+  await expect(line.getByRole('button', { name: /Bo/ })).toHaveCount(0);
+  if (process.env.TODOER_SHOTS) await page.screenshot({ path: `${process.env.TODOER_SHOTS}/home-people.png` });
+  await line.getByRole('button', { name: /Ann Lee/ }).click();
+  await expect(person(page, 'Ann Lee')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await line.getByRole('button', { name: 'Hide people on Home' }).click();
+  await expect(line).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Upcoming' })).toBeVisible();
+  await expect(line).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('checkbox', { name: 'Show people it is time to be in touch with' }).check();
+  await page.keyboard.press('Escape');
+  await expect(line).toBeVisible();
+});
+
 test('the menu logs a contact, and people cannot be completed', async ({ page, open, server }) => {
   await open('#/project/career');
   await usePeople(page);

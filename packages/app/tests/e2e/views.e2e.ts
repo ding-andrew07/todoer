@@ -571,6 +571,58 @@ test('week: the choice is remembered and tasks move between days', async ({ page
   await expect(day(page, '2026-03-15')).toBeVisible();
 });
 
+/** The top of a time in the week by the hour, as a share of the day. */
+const hour = (h: number): { x: number; y: number } => ({ x: 0.5, y: h / 24 });
+const hours = (page: Page, date: string): Locator => page.locator(`[data-hours="${date}"]`);
+
+test('week by the hour: opens in the morning, a drag sets the time and a click adds at one', async ({ page, open, server }) => {
+  await open('#/upcoming');
+  await page.getByText('Week', { exact: true }).click();
+  const week = page.locator('[data-week]');
+  expect(await week.evaluate((e) => e.scrollTop)).toBe(7 * 48 - 10);
+  await expect(page.locator('[data-now]')).toHaveCount(1);
+  await expect(hours(page, '2026-03-11').locator('[data-task-id="dentist"]')).toBeVisible();
+
+  // From the row on top to a time, which brings the usual alert, and back.
+  await drag(page, pill(day(page, '2026-03-14'), 'tomatoes'), hours(page, '2026-03-12'), { x: 0.5, y: (10.25 + 0.05) / 24 });
+  await expect.poll(() => task(server, 'tomatoes').due?.date).toBe('2026-03-12T10:15');
+  expect(task(server, 'tomatoes').alerts).toMatchObject([{ type: 'relative', minutesBefore: 30 }]);
+  await expect(page.getByRole('status', { name: 'Notifications' })).toContainText('Sow tomatoes moved to Mar 12, 10:15 AM');
+  await drag(page, pill(hours(page, '2026-03-12'), 'tomatoes'), day(page, '2026-03-13'));
+  await expect.poll(() => task(server, 'tomatoes').due?.date).toBe('2026-03-13');
+  expect(task(server, 'tomatoes').alerts).toEqual([]);
+
+  // A repeating one keeps its rule.
+  const { string } = task(server, 'standup').due!;
+  await drag(page, pill(hours(page, '2026-03-12'), 'standup'), hours(page, '2026-03-11'), { x: 0.5, y: (12 + 0.05) / 24 });
+  await expect.poll(() => task(server, 'standup').due).toEqual({ date: '2026-03-11T12:00', string, recurring: true });
+
+  const column = (await hours(page, '2026-03-13').boundingBox())!;
+  await page.mouse.click(column.x + column.width / 2, column.y + column.height * hour(8.7).y);
+  const editor = page.getByRole('dialog', { name: 'Add task' });
+  await expect(editor.getByRole('button', { name: /^Date: Friday 8:30 AM/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await day(page, '2026-03-13').click({ position: { x: 60, y: 200 } });
+  await expect(editor.getByRole('button', { name: 'Date: Friday', exact: true })).toBeVisible();
+});
+
+test('week by the hour: a task held at the bottom scrolls to the evening', async ({ page, open, server }) => {
+  await page.setViewportSize({ width: 1200, height: 560 });
+  await open('#/upcoming');
+  await page.getByText('Week', { exact: true }).click();
+  const week = page.locator('[data-week]');
+  const from = (await pill(day(page, '2026-03-14'), 'tomatoes').boundingBox())!;
+  const box = (await week.boundingBox())!;
+  await page.mouse.move(from.x + 50, from.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 50, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.move(from.x + 50, box.y + box.height - 4, { steps: 5 });
+  await expect.poll(() => week.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop), { timeout: 10_000 }).toBeLessThanOrEqual(1);
+  await expect(page.locator('[data-week]').getByText('11:45 PM')).toBeVisible();
+  await page.mouse.up();
+  await expect.poll(() => task(server, 'tomatoes').due?.date).toBe('2026-03-14T23:45');
+});
+
 test('list: missed first, then day by day, with dragging and more days on scrolling', async ({ page, open, server }) => {
   await open('#/upcoming');
   await page.getByText('List', { exact: true }).click();

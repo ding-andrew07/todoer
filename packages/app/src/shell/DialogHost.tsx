@@ -57,13 +57,13 @@ function render(dialog: OpenDialog, close: () => void): ReactNode {
   }
 }
 
-function Confirm({ title, body, confirmLabel, danger, onAnswer }: ConfirmOptions & { onAnswer: (yes: boolean) => void }): ReactNode {
+function Confirm({ title, body, confirmLabel, cancelLabel = 'Cancel', danger, onAnswer }: ConfirmOptions & { onAnswer: (yes: boolean) => void }): ReactNode {
   return (
     <Dialog label={title} onClose={() => onAnswer(false)} width={420} className={css.confirm}>
       <h2>{title}</h2>
       {body && <p>{body}</p>}
       <div className={css.buttons}>
-        <Button onClick={() => onAnswer(false)}>Cancel</Button>
+        <Button onClick={() => onAnswer(false)}>{cancelLabel}</Button>
         <Button data-autofocus="" variant={danger ? 'danger' : 'primary'} onClick={() => onAnswer(true)}>{confirmLabel}</Button>
       </div>
     </Dialog>

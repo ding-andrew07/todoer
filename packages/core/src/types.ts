@@ -16,7 +16,10 @@ export interface Due {
 }
 
 export type Alert =
+  /** Counts back from the due date. */
   | { id: Id; type: 'relative'; minutesBefore: number }
+  /** Counts back from the deadline. */
+  | { id: Id; type: 'deadline'; minutesBefore: number }
   | { id: Id; type: 'absolute'; at: ISODateTime };
 
 export interface Task {

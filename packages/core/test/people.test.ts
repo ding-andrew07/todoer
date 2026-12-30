@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agoText, contactsOf, lastContact, lastMet, personOf, reachOutDate, reachOutDue, renderPeople } from '../src/people.ts';
+import { agoText, contactsOf, lastContact, lastMet, peopleToReach, personOf, reachOutDate, reachOutDue, renderPeople } from '../src/people.ts';
 import { diffProject, renderProject } from '../src/markdown.ts';
 import { homeView, openCounts, searchTasks, upcoming } from '../src/select.ts';
 import { applyPatches, ClockSource, emptyState, execute, isPerson, undoPatches } from '../src/store.ts';
@@ -223,6 +223,24 @@ Timeline:
 - Last contact: none
 - Last met: never
 `);
+  });
+
+  it('lists who it is time to be in touch with, those waiting longest first', () => {
+    const box = new Box().do(
+      { type: 'contact.add', id: 'c1', personId: 'ann', date: '2026-09-20', kind: 'call' },
+      { type: 'contact.add', id: 'c2', personId: 'bo', date: '2026-08-01', kind: 'met' },
+      { type: 'task.update', id: 'ann', fields: { keepInTouch: 3 } },
+    );
+    const who = (): string[] => peopleToReach(box.state, now.date, utcDay).map((p) => p.id);
+    expect(who()).toEqual(['ann']);
+    box.do({ type: 'task.update', id: 'bo', fields: { keepInTouch: 1 } });
+    expect(who()).toEqual(['bo', 'ann']);
+    // Only people, also when the wish is left over from when a task was one.
+    box.do({ type: 'task.update', id: 'job', fields: { keepInTouch: 1 } }, { type: 'contact.add', id: 'c3', personId: 'job', date: '2026-01-01', kind: 'met' });
+    expect(who()).toEqual(['bo', 'ann']);
+    box.do({ type: 'contact.add', id: 'c4', personId: 'bo', date: '2026-12-27', kind: 'message' });
+    expect(who()).toEqual(['ann']);
+    expect(peopleToReach(box.do({ type: 'section.archive', id: 'N' }).state, now.date, utcDay)).toEqual([]);
   });
 
   it('leaves out archived sections and projects', () => {

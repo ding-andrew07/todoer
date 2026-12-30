@@ -175,6 +175,14 @@ describe('due alerts', () => {
     expect(t.fake.titles('phone')).toEqual(['Late']);
   });
 
+  it('counts back from a deadline and says so', async () => {
+    const t = await setUp();
+    t.subscribe('phone');
+    t.task('tax', { title: 'Tax', deadline: '2026-03-21', alerts: [{ id: 'a', type: 'deadline', minutesBefore: 1440 }] });
+    await t.at(T0 + HOUR);
+    expect(t.fake.received.map((r) => r.message)).toMatchObject([{ taskId: 'tax', body: 'Deadline: Tomorrow' }]);
+  });
+
   it('sends nothing from before the device subscribed or the alert was set', async () => {
     const t = await setUp();
     t.task('early', { title: 'Early', alerts: fixed('2026-03-20T08:10') });

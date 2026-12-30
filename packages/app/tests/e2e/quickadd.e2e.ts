@@ -93,6 +93,7 @@ test('caret, selection, undo and paste stay the browser\'s own', async ({ page, 
   await page.evaluate(() => navigator.clipboard.writeText('  eggs\r\nand bread\n'));
   await page.keyboard.press('Control+a');
   await page.keyboard.press('Control+v');
+  await page.getByRole('dialog', { name: 'Add 2 tasks?' }).getByRole('button', { name: 'As one task' }).click();
   await expect(field).toHaveValue('eggs and bread');
   await page.keyboard.press('Control+z');
   await expect(field).toHaveValue('Buy milk monday p1');
@@ -101,6 +102,40 @@ test('caret, selection, undo and paste stay the browser\'s own', async ({ page, 
   await page.keyboard.type('some words');
   await page.keyboard.press('Control+z');
   await expect(description).toHaveValue('');
+});
+
+test('a pasted list becomes several tasks, in one step for Undo', async ({ page, open, server, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await quickAdd(page, open);
+  await page.evaluate(() => navigator.clipboard.writeText('- eggs tomorrow\n- milk p1\n\n- [ ] bread #Household\n'));
+  await page.keyboard.type('Buy ');
+  await page.keyboard.press('Control+v');
+  await expect(page.getByRole('dialog', { name: 'Add 3 tasks?' })).toContainText('You pasted 3 lines');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const added = () => [...server.state().tasks.values()].filter((t) => !t.deleted && ['Buy eggs', 'milk', 'bread'].includes(t.title));
+  await expect.poll(() => added().length).toBe(3);
+  expect(added().find((t) => t.title === 'Buy eggs')?.due?.date).toBe('2026-03-12');
+  expect(added().find((t) => t.title === 'bread')?.projectId).toBe('home');
+  const toast = page.getByRole('status', { name: 'Notifications' });
+  await expect(toast).toContainText('3 tasks added');
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => added().length).toBe(0);
+});
+
+test('an alert before the deadline, by the picker and typed', async ({ page, open, server }) => {
+  const box = await quickAdd(page, open);
+  await page.keyboard.type('Pay the tax {mar 20}');
+  await box.getByRole('button', { name: 'Alert', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: 'Alerts' });
+  await expect(picker.getByRole('group', { name: 'Before the task' })).toHaveCount(0);
+  await picker.getByRole('group', { name: 'Before the deadline' }).getByRole('button', { name: /^1 day before deadline/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(box.getByRole('button', { name: 'Alert: 1 day before deadline' })).toBeVisible();
+  await box.getByRole('button', { name: 'Add task' }).click();
+  const tax = () => [...server.state().tasks.values()].find((t) => t.title === 'Pay the tax');
+  await expect.poll(() => tax()?.alerts).toMatchObject([{ type: 'deadline', minutesBefore: 1440 }]);
+  expect(tax()?.deadline).toBe('2026-03-20');
 });
 
 test('an input method can compose without saving or losing text', async ({ page, open, server }) => {

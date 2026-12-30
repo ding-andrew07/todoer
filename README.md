@@ -4,7 +4,7 @@
 
 A personal to-do app for Windows, and for Android through a server of your own. It works offline, keeps your tasks on your own devices, and can keep them as Markdown files too.
 
-Projects with lists and boards, a calendar, subtasks, repeating tasks, alerts, quick add in plain words ("pay rent every 1st p1 #Home"), and people to keep in touch with.
+Projects with lists and boards, a calendar with a week by the hour, subtasks, repeating tasks, alerts, quick add in plain words ("pay rent every 1st p1 #Home"), and people to keep in touch with. Deleted things can be brought back.
 
 ## Install on Windows
 
@@ -20,7 +20,7 @@ For 64-bit Windows 10 and 11. No account is needed. To update, quit Todoer from 
 
 ## Use it on Android, and sync
 
-There is no shared server. To sync, you run your own small one, and install the app on the phone from its address: see [docs/deploy.md](docs/deploy.md). These steps have not been tried on a real server and phone yet.
+There is no shared server. To sync, you run your own small one, and install the app on the phone from its address: see [docs/deploy.md](docs/deploy.md). It is in daily use this way.
 
 ## Build it yourself
 

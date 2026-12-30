@@ -267,7 +267,7 @@ test('no empty bar on top, but the title once it has scrolled away', async ({ pa
 for (const [width, height] of [[390, 844], [360, 740]] as const) {
   test.describe(`${width}x${height}`, () => {
     test.use({ viewport: { width, height }, seed: sampleSeed() });
-    test('everything is large enough for a finger, and nothing is too wide', async ({ page, open }) => {
+    test('everything is large enough for a finger, and nothing is too wide', async ({ page, open, server }) => {
       const check = async (what: string): Promise<void> => {
         // What the bar at the bottom or the round button covers comes free by scrolling.
         await expect.poll(async () => (await smallTargets(page)), { message: what }).toEqual([]);
@@ -324,6 +324,17 @@ for (const [width, height] of [[390, 844], [360, 740]] as const) {
       await check('board');
       await open('#/completed');
       await check('completed');
+      server.run({ type: 'task.delete', id: 'dentist' });
+      server.run({ type: 'batch', commands: [
+        { type: 'section.update', id: 'kitchen', fields: { people: true } }, { type: 'task.update', id: 'oven', fields: { keepInTouch: 1 } },
+        { type: 'contact.add', id: 'c1', personId: 'oven', date: '2026-01-01', kind: 'met' },
+      ] });
+      await open('#/deleted');
+      await expect(page.getByRole('button', { name: 'Restore Call the dentist' })).toBeVisible();
+      await check('deleted');
+      await open('#/home');
+      await expect(page.getByRole('region', { name: 'Time to reach out' })).toBeVisible();
+      await check('home with people');
       await open('#/search');
       await page.getByRole('searchbox').fill('e');
       await check('search');

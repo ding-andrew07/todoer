@@ -27,6 +27,8 @@ export interface Settings {
   weekStart: 0 | 1 | 6;
   upcomingLayout: 'month' | 'week' | 'list';
   homeDeadlines: DeadlineCount;
+  /** Whether Home shows who it is time to be in touch with. */
+  homePeople: boolean;
   /** By project, for boards that are not as usual. */
   boardWidths: Record<Id, BoardWidths>;
   boardStacks: Record<Id, BoardStacks>;
@@ -45,6 +47,7 @@ const DEFAULTS: Settings = {
   weekStart: 0,
   upcomingLayout: 'month',
   homeDeadlines: 5,
+  homePeople: true,
   boardWidths: {},
   boardStacks: {},
   alerts: false,

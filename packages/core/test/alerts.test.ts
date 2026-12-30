@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { alertTime, openAlerts } from '../src/alerts.ts';
+import { alertBody, alertTime, openAlerts } from '../src/alerts.ts';
 import { applyPatches, ClockSource, emptyState, execute } from '../src/store.ts';
 import type { Command } from '../src/store.ts';
 import type { Alert, Due, State } from '../src/types.ts';
@@ -8,25 +8,34 @@ import type { Alert, Due, State } from '../src/types.ts';
 const NY = 'America/New_York';
 const due = (date: string): Due => ({ date, string: date, recurring: false });
 const before = (minutesBefore: number): Alert => ({ id: `r${minutesBefore}`, type: 'relative', minutesBefore });
+const beforeDeadline = (minutesBefore: number): Alert => ({ id: `d${minutesBefore}`, type: 'deadline', minutesBefore });
 const fixed = (at: string): Alert => ({ id: `a${at}`, type: 'absolute', at });
 const utc = (ms: number | null): string => new Date(ms!).toISOString().slice(0, 16);
 
 describe('alertTime', () => {
-  const at = (when: string, zone: string): string => utc(alertTime(fixed(when), null, zone));
+  const at = (when: string, zone: string): string => utc(alertTime(fixed(when), { due: null, deadline: null }, zone));
 
   it('reads local times in the given zone', () => {
     expect(at('2026-12-25T09:00', NY)).toBe('2026-12-25T14:00');
     expect(at('2026-07-01T09:00', NY)).toBe('2026-07-01T13:00');
     expect(at('2026-12-25T09:00', 'Asia/Kathmandu')).toBe('2026-12-25T03:15');
     expect(at('2026-12-25T09:00', 'UTC')).toBe('2026-12-25T09:00');
-    expect(utc(alertTime(before(30), due('2026-12-25T00:10'), NY))).toBe('2026-12-25T04:40');
-    expect(alertTime(before(30), null, NY)).toBeNull();
-    expect(() => alertTime(fixed('2026-12-25T09:00'), null, 'Nowhere/Town')).toThrow(RangeError);
+    expect(utc(alertTime(before(30), { due: due('2026-12-25T00:10'), deadline: null }, NY))).toBe('2026-12-25T04:40');
+    expect(alertTime(before(30), { due: null, deadline: null }, NY)).toBeNull();
+    expect(() => alertTime(fixed('2026-12-25T09:00'), { due: null, deadline: null }, 'Nowhere/Town')).toThrow(RangeError);
   });
 
   it('counts back from 9:00 without a time', () => {
-    expect(utc(alertTime(before(0), due('2026-12-25'), NY))).toBe('2026-12-25T14:00');
-    expect(utc(alertTime(before(90), due('2026-12-25'), NY))).toBe('2026-12-25T12:30');
+    expect(utc(alertTime(before(0), { due: due('2026-12-25'), deadline: null }, NY))).toBe('2026-12-25T14:00');
+    expect(utc(alertTime(before(90), { due: due('2026-12-25'), deadline: null }, NY))).toBe('2026-12-25T12:30');
+  });
+
+  it('counts back from the deadline, not from the date', () => {
+    const task = { due: due('2026-12-20T08:00'), deadline: '2026-12-25' };
+    expect(utc(alertTime(beforeDeadline(1440), task, NY))).toBe('2026-12-24T14:00');
+    expect(utc(alertTime(beforeDeadline(0), task, NY))).toBe('2026-12-25T14:00');
+    expect(utc(alertTime(beforeDeadline(60), { due: null, deadline: '2026-12-25T17:00' }, NY))).toBe('2026-12-25T21:00');
+    expect(alertTime(beforeDeadline(0), { ...task, deadline: null }, NY)).toBeNull();
   });
 
   it('handles the hour the clocks skip and the one they repeat', () => {
@@ -43,10 +52,10 @@ describe('alertTime', () => {
   });
 
   it('keeps the time of day for whole days, and real time for the rest', () => {
-    expect(utc(alertTime(before(1440), due('2026-03-08T09:00'), NY))).toBe('2026-03-07T14:00');
-    expect(utc(alertTime(before(1440), due('2026-11-02'), NY))).toBe('2026-11-01T14:00');
-    expect(utc(alertTime(before(120), due('2026-03-08T04:00'), NY))).toBe('2026-03-08T06:00');
-    expect(utc(alertTime(before(1440 + 60), due('2026-03-08T09:00'), NY))).toBe('2026-03-07T13:00');
+    expect(utc(alertTime(before(1440), { due: due('2026-03-08T09:00'), deadline: null }, NY))).toBe('2026-03-07T14:00');
+    expect(utc(alertTime(before(1440), { due: due('2026-11-02'), deadline: null }, NY))).toBe('2026-11-01T14:00');
+    expect(utc(alertTime(before(120), { due: due('2026-03-08T04:00'), deadline: null }, NY))).toBe('2026-03-08T06:00');
+    expect(utc(alertTime(before(1440 + 60), { due: due('2026-03-08T09:00'), deadline: null }, NY))).toBe('2026-03-07T13:00');
   });
 
   it("agrees with JavaScript's own clock in the zone of this computer", () => {
@@ -54,7 +63,7 @@ describe('alertTime', () => {
     return fc.assert(fc.property(fc.integer({ min: 0, max: 40 * 365 * 24 * 60 }), (minutes) => {
       const text = utc(Date.UTC(2000, 0, 1) + minutes * 60_000);
       const [y, mo, d, h, mi] = text.split(/[-T:]/).map(Number) as [number, number, number, number, number];
-      expect(alertTime(fixed(text), null, zone)).toBe(new Date(y, mo - 1, d, h, mi).getTime());
+      expect(alertTime(fixed(text), { due: null, deadline: null }, zone)).toBe(new Date(y, mo - 1, d, h, mi).getTime());
     }), { numRuns: 500 });
   });
 });
@@ -89,6 +98,19 @@ describe('openAlerts', () => {
     // What makes one Inbox out of two after a phone and an imported list were joined.
     const joined = applyPatches(inInbox, [{ type: 'project', id: 'inbox', fields: { deleted: true }, clock: '000000000002000-00000-x' }]);
     expect(show(joined)).toEqual(['call 2026-12-25T19:30']);
+  });
+
+  it('moves along with the deadline and tells of it', () => {
+    const s = run(emptyState(), 1000, { type: 'project.add', id: 'p', name: 'P' },
+      { type: 'task.add', id: 'tax', title: 'Tax', projectId: 'p', due: due('2026-12-28'), deadline: '2027-01-10', alerts: [beforeDeadline(1440), before(0)] });
+    const at = { date: '2027-01-09', time: '09:00' };
+    expect(show(s)).toEqual(['tax 2027-01-09T14:00', 'tax 2026-12-28T14:00']);
+    expect(openAlerts(s, NY).map((a) => alertBody(a, at))).toEqual(['Deadline: Tomorrow', 'Dec 28 2026']);
+    const moved = run(s, 5000, { type: 'task.update', id: 'tax', fields: { deadline: '2027-01-12' } });
+    expect(show(moved)).toEqual(['tax 2027-01-11T14:00', 'tax 2026-12-28T14:00']);
+    expect(openAlerts(moved, NY).map((a) => a.setAt)).toEqual([5000, 1000]);
+    expect(alertBody({ due: null, deadline: '2027-01-09T15:00', forDeadline: false }, at)).toBe('Deadline: Today 3:00 PM');
+    expect(alertBody({ due: null, deadline: null, forDeadline: false }, at)).toBe('');
   });
 
   it('tells when an alert got its present time', () => {

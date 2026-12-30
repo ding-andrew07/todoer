@@ -3,7 +3,8 @@ import * as fc from 'fast-check';
 import { applyPatches, ClockSource, emptyState, execute, nextDue, parseDue } from '@todoer/core';
 import type { Command, Now, State } from '@todoer/core';
 import {
-  addCommand, choose, clear, cut, draftOf, dueFields, editCommands, editText, ignore, newDraft, removeAlert, resolve,
+  addCommand, addLineCommands, choose, clear, cut, deadlineFields, draftOf, dueFields, editCommands, editText, ignore, newDraft,
+  pastedLines, removeAlert, resolve,
 } from '../src/quickadd/draft.ts';
 import type { Draft } from '../src/quickadd/draft.ts';
 import { placeOptions } from '../src/quickadd/MovePicker.tsx';
@@ -226,5 +227,72 @@ describe('deadlines with a time', () => {
     expect(read('Report {5pm}', '2026-03-20')).toBe('2026-03-20T17:00');
     expect(read('Report {fri}', '2026-03-20T17:00')).toBe('2026-03-13');
     expect(read('Report', '2026-03-20T17:00')).toBe('2026-03-20T17:00');
+  });
+});
+
+describe('alerts before the deadline', () => {
+  const alert = (minutesBefore: number) => ({ id: `d${minutesBefore}`, type: 'deadline' as const, minutesBefore });
+
+  it('are read, named, and go when the deadline goes', () => {
+    const draft = typed('Tax {mar 20 5pm} !1 day before deadline !30 min before deadline');
+    expect(read(draft).alerts.map((a) => alertLabel(a, now))).toEqual(['1 day before deadline', '30 min before deadline']);
+    const picked = choose(typed('Tax {mar 20}'), 'alerts', [alert(1440)], state, now);
+    expect(read(picked).alerts).toEqual([alert(1440)]);
+    expect(read(clear(picked, 'deadline', state, now)).alerts).toEqual([]);
+    expect(alertLabel(alert(0), now)).toBe('On the deadline');
+  });
+
+  it('only whole days count back from a deadline without a time', () => {
+    const alerts = [alert(30), alert(1440), alert(0), { id: 'r', type: 'relative' as const, minutesBefore: 30 }];
+    expect(deadlineFields({ alerts }, '2026-03-20T17:00')).toEqual({ deadline: '2026-03-20T17:00' });
+    expect(deadlineFields({ alerts }, '2026-03-20')).toEqual({ deadline: '2026-03-20', alerts: alerts.slice(1) });
+    expect(deadlineFields({ alerts }, null)).toEqual({ deadline: null, alerts: [alerts[3]] });
+  });
+
+  it('stay when the task loses its date', () => {
+    const alerts = [alert(1440), { id: 'r', type: 'relative' as const, minutesBefore: 30 }];
+    expect(dueFields({ due: dueOn('2026-03-20', '09:00'), alerts }, null, newId)).toEqual({ due: null, alerts: [alerts[0]] });
+  });
+});
+
+describe('several pasted lines', () => {
+  const titles = (text: string) => pastedLines(text);
+
+  it('drops empty lines and list marks', () => {
+    expect(titles('- eggs\r\n* milk\n\n  • bread \n- [ ] tea\n[x] salt')).toEqual(['eggs', 'milk', 'bread', 'tea', 'salt']);
+    expect(titles('1. Pack\n2) Leave\n10. Rest')).toEqual(['Pack', 'Leave', 'Rest']);
+    expect(titles('3. Avenue\nCall Bo')).toEqual(['3. Avenue', 'Call Bo']);
+    expect(titles('-5 degrees\n*bold* text\n-')).toEqual(['-5 degrees', '*bold* text', '-']);
+    expect(titles('one line\n')).toEqual(['one line']);
+  });
+
+  const add = (lines: string[], start: Parameters<typeof newDraft>[0] = {}, change: (d: Draft) => Draft = (d) => d) =>
+    addLineCommands(change(newDraft(start, state)), lines, state, now, { position: start.position, newId });
+
+  it('reads each line and keeps the chips for all', () => {
+    const made = add(['Call Ann tomorrow', 'Write Bo p1 #Home', 'Tomorrow'], { projectId: 'work', due: dueOn('2026-03-20') }, (d) => ({ ...d, description: 'about it' }));
+    expect(made).toMatchObject([
+      { title: 'Call Ann', due: { date: '2026-03-12' }, projectId: 'work', description: 'about it' },
+      { title: 'Write Bo', due: { date: '2026-03-20' }, priority: 1, projectId: 'home', description: '' },
+      { title: 'Tomorrow', due: { date: '2026-03-20' }, projectId: 'work' },
+    ]);
+  });
+
+  it('gives each task its own copy of a picked alert', () => {
+    const made = add(['a', 'b'], {}, (d) => choose(d, 'alerts', [{ id: 'x', type: 'absolute', at: '2026-03-20T09:00' }], state, now));
+    expect(made.map((c) => c.alerts)).toMatchObject([[{ at: '2026-03-20T09:00' }], [{ at: '2026-03-20T09:00' }]]);
+    expect(new Set(made.flatMap((c) => c.alerts!.map((a) => a.id))).size).toBe(2);
+  });
+
+  it('keeps the order of the lines wherever they go', () => {
+    const order = (position?: Parameters<typeof newDraft>[0]['position']): string => {
+      const made = add(['a', 'b #Home', 'c'], { projectId: 'work', position });
+      const after = run(state, ...made);
+      return [...after.tasks.values()].filter((t) => t.projectId === 'work').sort((x, y) => (x.order < y.order ? -1 : 1)).map((t) => t.title).join(' ');
+    };
+    expect(order()).toBe('Read Monday report Timed a c');
+    expect(order('top')).toBe('a c Read Monday report Timed');
+    expect(order({ after: 'monday' })).toBe('Read Monday report a c Timed');
+    expect(order({ before: 'timed' })).toBe('Read Monday report a c Timed');
   });
 });

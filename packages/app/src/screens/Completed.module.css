@@ -12,6 +12,8 @@
 .edit { grid-column: 1 / -1; justify-self: end; color: var(--text-faint); }
 
 .empty { color: var(--text-2); }
+.intro { margin: -8px 0 24px; color: var(--text-faint); }
+.along { color: var(--text-faint); font-size: 12px; }
 .day { margin-bottom: 32px; }
 .day h2 { padding-bottom: 8px; border-bottom: 1px solid var(--divider); font-size: 14px; }
 .count { margin-left: 4px; color: var(--text-faint); font-weight: 400; }

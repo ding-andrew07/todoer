@@ -44,6 +44,7 @@ Written after the title, each with a space before it, in any order. Nothing but 
 | `(due: every friday at 3pm)` | Repeating rule, see below |
 | `(deadline: 2026-12-31)` | Deadline, only as YYYY-MM-DD or, with a time, YYYY-MM-DDTHH:MM |
 | `(alert: 30m)` `(alert: 2h)` `(alert: 1d)` | Alert that long before the due time. Repeat for several alerts. |
+| `(alert: 1d before deadline)` | Alert that long before the deadline. A deadline without a time counts from 9:00 |
 | `(alert: 2026-12-31T09:00)` | Alert at a fixed time |
 | `(reminder)` | Turned off in the app for now, so do not add it: it removes the due date of a task. Where it is already, it can stay; take it out to give the task a due date. |
 

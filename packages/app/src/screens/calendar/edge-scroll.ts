@@ -20,8 +20,12 @@ export function useEdgeScroll(grid: RefObject<HTMLElement | null>): { onMove: (a
     if (!grid.current || Math.hypot(at.x - from.x, at.y - from.y) < 10) return 0;
     const box = grid.current.getBoundingClientRect();
     if (at.x < box.left || at.x > box.right) return 0;
+    // The week has its days and what lasts all day stuck to the top: a place to drop on, not an edge.
+    const stuck = grid.current.querySelector<HTMLElement>('[data-stuck]')?.offsetHeight ?? 0;
+    const top = box.top + stuck;
+    if (stuck > 0 && at.y < top) return 0;
     const down = at.y - (box.bottom - EDGE);
-    const up = box.top + EDGE - at.y;
+    const up = top + EDGE - at.y;
     return down > 0 ? Math.min(1, down / EDGE) : up > 0 ? -Math.min(1, up / EDGE) : 0;
   };
   const step = (time: number): void => {

@@ -1,17 +1,22 @@
 /** Which alerts exist and when they are due. Pure: the time zone is always passed in, as an IANA name. */
+import { formatDue } from './dates.ts';
+import type { Now } from './dates.ts';
 import { locate } from './store.ts';
 import type { Alert, Clock, Due, Id, State, Task } from './types.ts';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 const DAY_MINUTES = 24 * 60;
-/** Alerts "before" a task without a time count back from this hour of its day. */
+/** Alerts "before" a date or deadline without a time count back from this hour of its day. */
 const ALL_DAY_TIME = '09:00';
 
 export interface DueAlert {
   taskId: Id;
   title: string;
   due: Due | null;
+  deadline: Task['deadline'];
+  /** Whether it counts from the deadline, and so tells of that. */
+  forDeadline: boolean;
   /** When it should be shown, in ms since 1970. */
   at: number;
 }
@@ -51,22 +56,23 @@ function wallMs(dateTime: string): number {
 }
 
 /**
- * When an alert is due, in ms since 1970; null when it counts from a due date the task does not have.
+ * When an alert is due, in ms since 1970; null when it counts from a due date or deadline the task does not have.
  * Whole days go back on the calendar, so "1 day before" 09:00 is 09:00 also when the clocks change in
  * between; the hours and minutes left over are real time.
  */
-export function alertTime(alert: Alert, due: Due | null, timeZone: string): number | null {
+export function alertTime(alert: Alert, { due, deadline }: Pick<Task, 'due' | 'deadline'>, timeZone: string): number | null {
   if (alert.type === 'absolute') return zonedMs(wallMs(alert.at), timeZone);
-  if (!due) return null;
+  const from = alert.type === 'deadline' ? deadline : due?.date ?? null;
+  if (from === null) return null;
   const days = Math.trunc(alert.minutesBefore / DAY_MINUTES);
-  const wall = wallMs(due.date.includes('T') ? due.date : `${due.date}T${ALL_DAY_TIME}`);
+  const wall = wallMs(from.includes('T') ? from : `${from}T${ALL_DAY_TIME}`);
   return zonedMs(wall - days * DAY, timeZone) - (alert.minutesBefore - days * DAY_MINUTES) * MINUTE;
 }
 
 const clockMs = (clock: Clock | undefined): number => Number(clock?.slice(0, 15) ?? 0);
 
 function setAt(state: State, task: Task, alert: Alert): number {
-  const fields = ['alerts', 'completedAt', 'deleted', ...(alert.type === 'relative' ? ['due'] : [])];
+  const fields = ['alerts', 'completedAt', 'deleted', ...(alert.type === 'relative' ? ['due'] : alert.type === 'deadline' ? ['deadline'] : [])];
   return Math.max(...fields.map((field) => clockMs(state.clocks.get(`task:${task.id}:${field}`))));
 }
 
@@ -80,11 +86,18 @@ export function openAlerts(state: State, timeZone: string): OpenAlert[] {
     if (state.projects.get(projectId)?.archivedAt || state.sections.get(sectionId ?? '')?.archivedAt) continue;
     const seen = new Set<number>();
     for (const alert of task.alerts) {
-      const at = alertTime(alert, task.due, timeZone);
+      const at = alertTime(alert, task, timeZone);
       if (at === null || Number.isNaN(at) || seen.has(at)) continue;
       seen.add(at);
-      out.push({ taskId: task.id, title: task.title, due: task.due, at, setAt: setAt(state, task, alert) });
+      const { id: taskId, title, due, deadline } = task;
+      out.push({ taskId, title, due, deadline, forDeadline: alert.type === 'deadline', at, setAt: setAt(state, task, alert) });
     }
   }
   return out;
+}
+
+/** What an alert says below the title: when the task is due, or its deadline. */
+export function alertBody({ due, deadline, forDeadline }: Pick<DueAlert, 'due' | 'deadline' | 'forDeadline'>, now: Now): string {
+  if (deadline !== null && (forDeadline || !due)) return `Deadline: ${formatDue({ date: deadline, string: '', recurring: false }, now)}`;
+  return due ? formatDue({ ...due, recurring: false }, now) : '';
 }

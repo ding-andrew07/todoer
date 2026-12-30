@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { alertTime as coreAlertTime, openAlerts } from '@todoer/core';
-import type { Alert, Due, DueAlert } from '@todoer/core';
+import type { Alert, DueAlert, Task } from '@todoer/core';
 import { writeAtomic } from './atomic.ts';
 import { Replica } from './replica.ts';
 import type { SyncPeer } from './replica.ts';
@@ -16,7 +16,7 @@ const LOG_DAYS = 60;
 const systemZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** The core rule in this computer's time zone, which may change while the app runs. */
-export const alertTime = (alert: Alert, due: Due | null): number | null => coreAlertTime(alert, due, systemZone());
+export const alertTime = (alert: Alert, task: Pick<Task, 'due' | 'deadline'>): number | null => coreAlertTime(alert, task, systemZone());
 
 interface Log {
   /** First start: nothing from before is shown. */

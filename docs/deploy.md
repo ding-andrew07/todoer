@@ -2,7 +2,7 @@
 
 This gives you your own Todoer at an address such as `https://todo.example.com`, for your phone and your Windows PC. No earlier experience is needed. Plan about an hour for the first time.
 
-Not tried yet: these steps were written on a PC without Docker. The server, the app build and the restore command were run there without it; the files in `deploy/` themselves were not.
+Tried in December 2026 with a rented Ubuntu 24.04 server and an Android phone, except chapter 9: the restore command was only run on a PC, without Docker.
 
 Commands marked **PC** go into PowerShell on Windows, those marked **server** into the window that is connected to the server. Replace `todo.example.com` with your own name and `203.0.113.10` with the number of your server.
 

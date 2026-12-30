@@ -143,6 +143,11 @@ describe('parseQuickAdd', () => {
       { type: 'relative', minutesBefore: 2880 },
     ]);
     expect(minutes('x !30 min before !30 min before')).toHaveLength(1);
+    expect(parse('Tax {jan 5} !1 day before deadline')).toMatchObject({ title: 'Tax', alerts: [{ type: 'deadline', minutesBefore: 1440 }] });
+    expect(minutes('x !2 hours before the deadline !2 hours before')).toEqual([
+      { type: 'deadline', minutesBefore: 120 }, { type: 'relative', minutesBefore: 120 },
+    ]);
+    expect(parse('x !1 day before deadlines').title).toBe('x deadlines');
     expect(parse('wow!30 min before')).toMatchObject({ title: 'wow!30 min before', alerts: [] });
   });
 

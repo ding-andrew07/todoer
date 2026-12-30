@@ -5,6 +5,7 @@ import { inboxId, locate } from '@todoer/core';
 import { useAppState, useSyncStatus } from '../data/index.ts';
 import { getSettings, noteRecent, updateSettings, useSettings } from '../data/settings.ts';
 import { Completed } from '../screens/Completed.tsx';
+import { Deleted } from '../screens/Deleted.tsx';
 import { Home } from '../screens/Home.tsx';
 import { Project } from '../screens/Project.tsx';
 import { Search } from '../screens/Search.tsx';
@@ -95,6 +96,7 @@ function CurrentScreen({ route }: { route: Route }): ReactNode {
     case 'home': return <Home />;
     case 'upcoming': return <Upcoming />;
     case 'completed': return <Completed />;
+    case 'deleted': return <Deleted />;
     case 'search': return <Screen title="Search"><Search /></Screen>;
     case 'inbox': return inbox === null ? null : <Project projectId={inbox} />;
     case 'project': return <Project projectId={route.id} />;

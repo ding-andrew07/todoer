@@ -18,6 +18,8 @@ export interface ConfirmOptions {
   title: string;
   body?: string;
   confirmLabel: string;
+  /** Default: "Cancel". */
+  cancelLabel?: string;
   danger?: boolean;
 }
 

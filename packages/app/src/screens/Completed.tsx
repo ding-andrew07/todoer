@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { CircleCheck, Flame, Repeat } from 'lucide-react';
-import { addDays, completionsByDay, locate, streaks } from '@todoer/core';
-import type { HistoryEntry, ISODate, State, Streak } from '@todoer/core';
+import { completionsByDay, locate, streaks } from '@todoer/core';
+import type { HistoryEntry, State, Streak } from '@todoer/core';
 import { useAppState, useSelect, useToday } from '../data/index.ts';
 import { useSettings } from '../data/settings.ts';
 import { isReminder } from '../features.ts';
@@ -12,69 +12,22 @@ import { linkTo, openTask } from '../shell/router.ts';
 import { Screen } from '../shell/Screen.tsx';
 import { Button, Checkbox, cx, InlineMarkdown, plainText, ProjectIcon } from '../ui/index.ts';
 import { ActivityGrid } from './ActivityGrid.tsx';
+import { ByDay, clockTime } from './ByDay.tsx';
 import css from './Completed.module.css';
-
-/** Rows added to the page at a time, so a long history opens at once. */
-const PAGE = 100;
-
-const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
-const thisYear = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-const otherYear = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-
-function dayTitle(day: ISODate, today: ISODate): string {
-  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
-  const text = (day.slice(0, 4) === today.slice(0, 4) ? thisYear : otherYear).format(new Date(year, month - 1, date));
-  if (day === today) return `Today, ${text}`;
-  return day === addDays(today, -1) ? `Yesterday, ${text}` : text;
-}
 
 export function Completed(): ReactNode {
   const today = useToday();
   const days = useSelect((state) => [...completionsByDay(state)]);
   const counts = useMemo(() => new Map(days.map(([day, entries]) => [day, entries.length])), [days]);
   const { weekStart } = useSettings();
-  const [limit, setLimit] = useState(PAGE);
-
-  const shown: { day: ISODate; total: number; entries: HistoryEntry[] }[] = [];
-  let left = limit;
-  for (const [day, entries] of days) {
-    if (left <= 0) break;
-    shown.push({ day, total: entries.length, entries: entries.slice(0, left) });
-    left -= entries.length;
-  }
-  const more = days.reduce((sum, [, entries]) => sum + entries.length, 0) > limit;
-
   return (
     <Screen title="Completed">
       <Progress />
       {days.length > 0 && <ActivityGrid counts={counts} today={today} weekStart={weekStart} />}
       {days.length === 0 && <p className={css.empty}>Tasks you complete appear here.</p>}
-      {shown.map(({ day, total, entries }) => (
-        <section key={day} className={css.day} aria-label={dayTitle(day, today)}>
-          <h2>{dayTitle(day, today)} <span className={css.count}>{total}</span></h2>
-          <ul>{entries.map((e) => <Row key={`${e.taskId} ${e.completedAt}`} entry={e} />)}</ul>
-        </section>
-      ))}
-      {more && <More key={limit} onMore={() => setLimit(limit + PAGE)} />}
+      <ByDay days={days} row={(e) => <Row key={`${e.taskId} ${e.completedAt}`} entry={e} />} />
     </Screen>
   );
-}
-
-/** Loads the next rows when it scrolls into view. */
-function More({ onMore }: { onMore: () => void }): ReactNode {
-  const button = useRef<HTMLButtonElement>(null);
-  const load = useRef(onMore);
-  useEffect(() => {
-    load.current = onMore;
-  });
-  useEffect(() => {
-    const observer = new IntersectionObserver(([seen]) => {
-      if (seen?.isIntersecting) load.current();
-    });
-    observer.observe(button.current!);
-    return () => observer.disconnect();
-  }, []);
-  return <Button ref={button} variant="quiet" className={css.more} onClick={onMore}>Show more</Button>;
 }
 
 function Row({ entry }: { entry: HistoryEntry }): ReactNode {
@@ -100,7 +53,7 @@ function Row({ entry }: { entry: HistoryEntry }): ReactNode {
           <span>{project.name}</span><ProjectIcon project={project} size={14} />
         </a>
       )}
-      <time className={css.time} dateTime={entry.completedAt}>{timeFormat.format(new Date(entry.completedAt))}</time>
+      <time className={css.time} dateTime={entry.completedAt}>{clockTime.format(new Date(entry.completedAt))}</time>
     </li>
   );
 }

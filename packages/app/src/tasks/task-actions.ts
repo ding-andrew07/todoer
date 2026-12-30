@@ -4,7 +4,7 @@ import type { Command, Due, Id, ISODate, Priority, Task } from '@todoer/core';
 import { client, newId, readNow } from '../data/index.ts';
 import { isReminder } from '../features.ts';
 import { act, adjust } from '../shell/actions.ts';
-import { applyPicked, deadlineOn, dueFields, openAlertsPicker, openMovePicker, setDay } from '../quickadd/index.ts';
+import { applyPicked, deadlineFields, deadlineOn, dueFields, openAlertsPicker, openMovePicker, setDay } from '../quickadd/index.ts';
 import type { MovePlace } from '../quickadd/index.ts';
 import { openDatePicker } from '../shell/dialogs.ts';
 import { closeTask, getLocation, taskLink } from '../shell/router.ts';
@@ -86,7 +86,7 @@ function changeDue(chosen: readonly Task[], dueOf: (task: Task) => Due | null, m
 /** A day picked for several tasks leaves each its own time. */
 export function setDeadline(tasks: readonly Task[], deadline: Task['deadline']): void {
   const of = (t: Task): Task['deadline'] => (tasks.length > 1 && deadline?.length === 10 ? deadlineOn(t.deadline, deadline) : deadline);
-  act(batch(tasks.map((t) => ({ type: 'task.update', id: t.id, fields: { deadline: of(t) } }))), deadline ? 'Deadline set' : 'Deadline removed');
+  act(batch(tasks.map((t) => ({ type: 'task.update', id: t.id, fields: deadlineFields(t, of(t)) }))), deadline ? 'Deadline set' : 'Deadline removed');
 }
 
 export function setPriority(tasks: readonly Task[], priority: Priority): void {
@@ -174,6 +174,6 @@ export function pickPlace(anchor: Anchor, tasks: readonly Task[], around = direc
 
 export function pickAlerts(anchor: Anchor, task: Task): void {
   openAlertsPicker(anchor, {
-    value: task.alerts, due: task.due, onChange: (alerts) => act({ type: 'task.update', id: task.id, fields: { alerts } }),
+    value: task.alerts, due: task.due, deadline: task.deadline, onChange: (alerts) => act({ type: 'task.update', id: task.id, fields: { alerts } }),
   });
 }

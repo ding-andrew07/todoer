@@ -24,7 +24,7 @@
 Only with the server option `push: true` (`main.ts` sets it, the desktop app does not); otherwise `/api/push/*` is 404. All need the same sign-in as `/api/sync`.
 - `GET /api/push/key` -> `{ publicKey }`. `POST /api/push/subscribe { subscription, timeZone, name }`, repeated to update. `POST /api/push/unsubscribe { endpoint }`. `POST /api/push/test { endpoint }`.
 - Error codes: `unknown_push_service` (400), `unknown_device` (404), `too_many_devices` (409, limit 20), `push_failed` (502).
-- Payload: `{ type: 'alert', taskId, title, body, at }` with `at` in ms since 1970, `title` cut to 300 characters and `body` the due date as text or `''`; or `{ type: 'test', title, body }`.
+- Payload: `{ type: 'alert', taskId, title, body, at }` with `at` in ms since 1970, `title` cut to 300 characters and `body` the due date as text, "Deadline: ..." when the alert counts from it, or `''`; or `{ type: 'test', title, body }`.
 - An alert is noted as sent, per device, task and moment, once the push service has answered. A crash between the two sends it again, and the tag `taskId@at` then replaces the first one. Alerts are sent up to 30 minutes late, which also ends retries. Alerts from before the device subscribed are not sent.
 - The push service keeps a message 12 hours for a phone that is offline. Completing the task in that time no longer stops it.
 - Keys and subscriptions are in `<name>-push-keys.json` and `<name>-push.sqlite` beside the database, not in its backups.

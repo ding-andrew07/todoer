@@ -5,7 +5,7 @@ import { withoutGuard } from '../ui/back.ts';
 
 /** The screens. The address is kept in the hash, so any server and the desktop window can serve the app. */
 export type Route =
-  | { name: 'home' | 'inbox' | 'upcoming' | 'search' | 'completed' }
+  | { name: 'home' | 'inbox' | 'upcoming' | 'search' | 'completed' | 'deleted' }
   | { name: 'project'; id: Id };
 
 export interface Location {
@@ -15,7 +15,7 @@ export interface Location {
   taskId: Id | null;
 }
 
-const PLAIN = ['home', 'inbox', 'upcoming', 'search', 'completed'] as const;
+const PLAIN = ['home', 'inbox', 'upcoming', 'search', 'completed', 'deleted'] as const;
 const HOME: Route = { name: 'home' };
 
 export function routeHash(route: Route): string {

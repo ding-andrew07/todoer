@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Due, Patch, Project, Section, State, Task } from '../src/types.ts';
 import {
   ClockSource, DEFAULT_VIEW, applyPatches, compareOrder, emptyState, execute, liveParent, locate, restamp, sortReminders,
-  clearReminderDates, isBlankName, movedAway, undoPatches,
+  clearReminderDates, deletedItems, isBlankName, movedAway, undoPatches,
 } from '../src/store.ts';
 import type { Command, Ctx, Result } from '../src/store.ts';
 
@@ -733,5 +733,68 @@ describe('views from before the deadline filter', () => {
     const state = applyPatches(emptyState(), [stored]);
     const next = execute(state, { type: 'project.update', id: 'p', fields: { view: { filterDeadline: 'week' } } }, makeCtx('a', 7000));
     expect(next.patches[0]!.fields).toEqual({ view: { ...DEFAULT_VIEW, layout: 'board', filterDeadline: 'week' } });
+  });
+});
+
+describe('deleted things', () => {
+  /** Every command a minute after the one before, as when a person gives them. */
+  let time = 1_000_000;
+  class Later extends Sandbox {
+    override do(...commands: Command[]): this {
+      for (const c of commands) {
+        const ms = (time += 60_000);
+        this.ctx = { ...this.ctx, clock: new ClockSource('dev', () => ms) };
+        super.do(c);
+      }
+      return this;
+    }
+  }
+  const show = (state: State): string[] => deletedItems(state).map((d) => `${d.type} ${d.id}: ${d.items.map((i) => i.id).sort().join(' ')}`);
+  const restore = (type: 'task' | 'project' | 'section', id: string): Command => ({ type: 'restore', item: { type, id } });
+
+  it('lists them newest first, subtasks with their task only when they went together', () => {
+    const box = new Later(add('a'), add('a1', { parentId: 'a' }), add('a2', { parentId: 'a' }), add('a11', { parentId: 'a1' }), add('b'), add('done'));
+    box.do({ type: 'task.complete', id: 'done' }, { type: 'task.delete', id: 'done' }, { type: 'task.delete', id: 'a2' }, { type: 'task.delete', id: 'a' });
+    expect(show(box.state)).toEqual(['task a: a a1 a11', 'task a2: a2', 'task done: done']);
+    expect(deletedItems(box.state)[0]!.at).toBeGreaterThan(deletedItems(box.state)[1]!.at);
+
+    box.do(restore('task', 'a'));
+    expect(['a', 'a1', 'a11', 'a2'].map((id) => box.task(id).deleted)).toEqual([false, false, false, true]);
+    expect(show(box.state)).toEqual(['task a2: a2', 'task done: done']);
+    box.undo();
+    expect(box.task('a11').deleted).toBe(true);
+    // Completed ones come back completed.
+    box.do(restore('task', 'done'));
+    expect(box.task('done')).toMatchObject({ deleted: false, completedAt: expect.any(String) as string });
+  });
+
+  it('brings back a project with its sections, subprojects and tasks, but not what was deleted before', () => {
+    const box = new Later({ type: 'project.add', id: 'Q', name: 'Q', parentId: 'P' }, add('a'), add('early'), add('s', { sectionId: 'S1' }), add('q', { projectId: 'Q' }));
+    const before = visible(box.do({ type: 'task.delete', id: 'early' }).state);
+    box.do({ type: 'project.delete', id: 'P' });
+    expect(show(box.state)).toEqual(['project P: P Q S1 S2 a q s', 'task early: early']);
+    box.do(restore('project', 'P'));
+    expect(visible(box.state)).toEqual(before);
+    expect(movedAway(box.state, box.ctx.clock)).toEqual([]);
+    expect(show(box.state)).toEqual(['task early: early']);
+  });
+
+  it('brings back a section, and a task whose place is gone', () => {
+    const box = new Later(add('s', { sectionId: 'S1' }), add('early', { sectionId: 'S1' }));
+    box.do({ type: 'task.delete', id: 'early' }, { type: 'section.delete', id: 'S1' });
+    expect(show(box.state)).toEqual(['section S1: S1 s', 'task early: early']);
+    box.do(restore('task', 'early'));
+    expect(locate(box.state, box.task('early'))).toEqual({ projectId: 'P', sectionId: null, parentId: null });
+    box.do(restore('section', 'S1'));
+    expect(locate(box.state, box.task('early'))).toEqual({ projectId: 'P', sectionId: 'S1', parentId: null });
+    expect(box.task('s').deleted).toBe(false);
+    expect(show(box.state)).toEqual([]);
+  });
+
+  it('leaves out an extra Inbox, and does nothing for what is not deleted', () => {
+    const box = new Later({ type: 'project.add', id: 'other', name: 'Inbox', isInbox: true }, add('a'));
+    box.state = applyPatches(box.state, [{ type: 'project', id: 'other', fields: { deleted: true }, clock: box.ctx.clock.next() }]);
+    expect(show(box.state)).toEqual([]);
+    expect(box.do(restore('task', 'a'), restore('task', 'nope')).last.patches).toEqual([]);
   });
 });

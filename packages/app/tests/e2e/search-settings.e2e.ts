@@ -241,6 +241,32 @@ test('completed: a square for each day', async ({ page, open }) => {
   })).toBe(0);
 });
 
+test('recently deleted: tasks and projects come back, also after a reload', async ({ page, open, server }) => {
+  const deleted = (id: string) => server.state().tasks.get(id)?.deleted;
+  server.run({ type: 'task.delete', id: 'review' });
+  server.run({ type: 'project.delete', id: 'trip' });
+  await open('#/home');
+  await page.getByRole('link', { name: 'Recently deleted' }).click();
+  await expect(page.getByRole('heading', { name: 'Recently deleted', level: 1 })).toBeVisible();
+  const today = page.getByRole('region', { name: /^Today, Wednesday, March 11/ });
+  const review = today.getByRole('listitem').filter({ hasText: 'Quarterly review' });
+  await expect(review).toContainText(/subtask/);
+  await expect(review).toContainText('Work');
+  await page.reload();
+  await review.getByRole('button', { name: 'Restore Quarterly review' }).click();
+  await expect(review).toHaveCount(0);
+  await expect(page.getByRole('status', { name: 'Notifications' })).toContainText('"Quarterly review" restored to Work');
+  await expect.poll(() => [deleted('review'), deleted('review-slides')]).toEqual([false, false]);
+  await page.getByRole('status', { name: 'Notifications' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(review).toHaveCount(1);
+  await expect.poll(() => deleted('review')).toBe(true);
+
+  const name = server.state().projects.get('trip')!.name;
+  await today.getByRole('button', { name: `Restore ${name}` }).click();
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+  await expect.poll(() => deleted('hotel')).toBe(false);
+});
+
 test('shortcut help can be filtered', async ({ page, open }) => {
   await open();
   await page.keyboard.press('?');

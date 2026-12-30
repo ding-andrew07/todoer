@@ -147,14 +147,15 @@ export function dateTone(date: string, today: ISODate): 'overdue' | 'today' | 't
 export function alertLabel(alert: Alert | AlertDraft, now: Now): string {
   if (alert.type === 'absolute') return formatDue({ date: alert.at, string: '', recurring: false }, now);
   const m = alert.minutesBefore;
-  if (m === 0) return 'At time of task';
+  const forDeadline = alert.type === 'deadline';
+  if (m === 0) return forDeadline ? 'On the deadline' : 'At time of task';
   const [n, unit] = m % 10080 === 0 ? [m / 10080, 'week'] : m % 1440 === 0 ? [m / 1440, 'day'] : m % 60 === 0 ? [m / 60, 'hour'] : [m, 'min'];
-  return `${n} ${unit}${n === 1 || unit === 'min' ? '' : 's'} before`;
+  return `${n} ${unit}${n === 1 || unit === 'min' ? '' : 's'} before${forDeadline ? ' deadline' : ''}`;
 }
 
 export function sameAlert(a: Alert | AlertDraft, b: Alert | AlertDraft): boolean {
-  if (a.type === 'relative') return b.type === 'relative' && a.minutesBefore === b.minutesBefore;
-  return b.type === 'absolute' && a.at === b.at;
+  if (a.type === 'absolute') return b.type === 'absolute' && a.at === b.at;
+  return a.type === b.type && a.minutesBefore === b.minutesBefore;
 }
 
 export const DEFAULT_ALERT: AlertDraft = { type: 'relative', minutesBefore: 30 };

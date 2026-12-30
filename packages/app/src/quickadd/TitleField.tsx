@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import type { ClipboardEvent, KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react';
 import type { QuickAddToken } from '@todoer/core';
 import { TITLE_LIMIT } from '../data/limits.ts';
+import { pastedLines } from './draft.ts';
 import css from './TitleField.module.css';
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
   /** null while text is selected or the field is left. */
   onCaret: (caret: number | null) => void;
   onToken: (token: QuickAddToken) => void;
+  /** Several lines were pasted. `join` puts them into the field as one, which is also what happens without this. */
+  onLines?: (lines: string[], join: () => void) => void;
   onSubmit: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   /** What the field is for. Default: the name of a task. */
@@ -34,7 +37,7 @@ const LINE_BREAKS = /\s*[\r\n\u2028\u2029]+\s*/g;
  * recognized words, so caret, selection, undo, spelling and input methods are the browser's own.
  */
 export function TitleField(props: Props): ReactNode {
-  const { field, value, tokens, marker, onMarker, onEdit, onCaret, onToken, onSubmit, onKeyDown, focus, listId, activeId, label = 'Task name', placeholder = label } = props;
+  const { field, value, tokens, marker, onMarker, onEdit, onCaret, onToken, onLines, onSubmit, onKeyDown, focus, listId, activeId, label = 'Task name', placeholder = label } = props;
 
   useFieldValue(field, value);
   useLayoutEffect(() => {
@@ -60,8 +63,18 @@ export function TitleField(props: Props): ReactNode {
     const pasted = event.clipboardData.getData('text/plain');
     if (!/[\r\n]/.test(pasted)) return;
     event.preventDefault();
-    const { selectionStart, selectionEnd } = event.currentTarget;
-    typeText(event.currentTarget, selectionStart, selectionEnd, pasted.trim().replace(LINE_BREAKS, ' '));
+    const element = event.currentTarget;
+    const { selectionStart, selectionEnd } = element;
+    const join = (): void => typeText(element, selectionStart, selectionEnd, pasted.trim().replace(LINE_BREAKS, ' '));
+    const lines = pastedLines(pasted);
+    if (!onLines || lines.length < 2) {
+      join();
+      return;
+    }
+    // What stands around the caret belongs to the line next to it.
+    lines[0] = value.slice(0, selectionStart) + lines[0]!;
+    lines.push(lines.pop()! + value.slice(selectionEnd));
+    onLines(lines, join);
   };
 
   return (
@@ -89,6 +102,13 @@ export function TitleField(props: Props): ReactNode {
             return;
           }
           const line = text.replace(LINE_BREAKS, ' ');
+          // The clipboard of a phone keyboard types its text instead of pasting it.
+          const lines = line === text || !onLines ? [] : pastedLines(text);
+          if (lines.length > 1) {
+            event.target.value = value;
+            onLines!(lines, () => onEdit(line, line.length));
+            return;
+          }
           if (line !== text) event.target.value = line;
           onEdit(line, line === text ? selectionEnd : line.length);
         }}

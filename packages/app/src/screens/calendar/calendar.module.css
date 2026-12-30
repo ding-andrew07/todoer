@@ -52,10 +52,12 @@
 .month > div { position: relative; }
 .monthWeek { position: absolute; right: 0; left: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 /* In a month the title gets the room: a time is as short as it can be, and what an entry has besides is in its tooltip. */
-.cell { container-type: inline-size; }
-.cell .longTime { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.cell .shortTime { display: inline; }
-@container (max-width: 190px) { .cell .extra { display: none; } }
+.cell, .timed { container-type: inline-size; }
+.cell .longTime, .timed .longTime { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cell .shortTime, .timed .shortTime { display: inline; }
+@container (max-width: 190px) { .cell .extra, .timed .extra { display: none; } }
+/* Beside others: only the start of the title fits. */
+@container (max-width: 70px) { .timed .check, .timed .time, .timed .mark { display: none; } }
 .cell {
   display: flex;
   flex-direction: column;
@@ -103,6 +105,36 @@
 .columnHead .dayNumber:not(.today) { color: var(--text); }
 .addInColumn { align-self: flex-start; color: var(--text-faint); opacity: 0; }
 .column:hover .addInColumn, .addInColumn:focus-visible { opacity: 1; }
+
+/* Week by the hour */
+.hours { position: relative; flex: 1 0 300px; overflow: hidden auto; border: 1px solid var(--divider); container-type: size; overscroll-behavior: contain; scrollbar-width: thin; }
+.hoursRow { display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); }
+.hoursHead { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--divider); background: var(--page); }
+.hoursDay { display: flex; align-items: center; height: 34px; padding: 0 6px; border-left: 1px solid var(--divider); color: var(--text-2); font-size: 12px; }
+.hoursDay .dayNumber { font-size: 14px; font-weight: 700; }
+.hoursDay .dayNumber:not(.today) { color: var(--text); }
+/* However much lasts all day, the hours keep more than half of the height. */
+.allDay { max-height: 40cqh; overflow: hidden auto; scrollbar-width: none; }
+.allDayCell { display: flex; flex-direction: column; gap: 2px; min-height: 30px; padding: 2px 3px; border-left: 1px solid var(--divider); cursor: pointer; }
+.allDayCell .pill { align-items: flex-start; min-height: 0; }
+.allDayCell .check { margin-top: 1px; }
+.allDayCell .addHere { align-self: flex-start; }
+.allDayCell:hover .addHere { opacity: 1; }
+.hourNames { position: relative; }
+.hourName { padding: 7px 6px 0 0; color: var(--text-faint); font-size: 11px; line-height: 14px; text-align: right; white-space: nowrap; }
+.hourNames .hourName { position: absolute; right: 0; padding-top: 0; translate: 0 -50%; }
+.hoursColumn {
+  position: relative;
+  border-left: 1px solid var(--divider);
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--hour) - 1px), var(--divider) calc(var(--hour) - 1px) var(--hour));
+  cursor: pointer;
+}
+.timed { position: absolute; padding: 0 2px 0 1px; }
+.timed .pill { height: 22px; }
+.nowLine { position: absolute; right: 0; left: 0; z-index: 1; height: 2px; background: var(--accent); pointer-events: none; }
+.nowLine::before { content: ''; position: absolute; top: -3px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.dropLine { position: absolute; right: 0; left: 0; z-index: 1; height: 24px; border-top: 2px solid var(--accent); background: var(--selected); pointer-events: none; }
+.dropLine span { padding-left: 4px; font-size: 11px; line-height: 20px; }
 
 /* List */
 .days { width: 100%; max-width: 800px; margin: 0 auto; }

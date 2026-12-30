@@ -20,10 +20,10 @@ const before = (minutesBefore: number): Alert => ({ id: `r${minutesBefore}`, typ
 const fixed = (when: string): Alert => ({ id: `a${when}`, type: 'absolute', at: when });
 
 test('alert times', () => {
-  expect(alertTime(before(30), due('2026-03-11T11:00'))).toBe(at('10:30'));
-  expect(alertTime(before(1440), due('2026-03-12'))).toBe(at('09:00'));
-  expect(alertTime(before(30), null)).toBeNull();
-  expect(alertTime(fixed('2026-03-11T09:15'), null)).toBe(at('09:15'));
+  expect(alertTime(before(30), { due: due('2026-03-11T11:00'), deadline: null })).toBe(at('10:30'));
+  expect(alertTime(before(1440), { due: due('2026-03-12'), deadline: null })).toBe(at('09:00'));
+  expect(alertTime(before(30), { due: null, deadline: null })).toBeNull();
+  expect(alertTime(fixed('2026-03-11T09:15'), { due: null, deadline: null })).toBe(at('09:15'));
 });
 
 describe('alerts', () => {

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import {
   Archive, CalendarDays, ChevronDown, Circle, CircleCheck, CirclePlus, FolderPlus, House, Inbox, Keyboard, PanelLeft, Rows2,
-  Search as SearchIcon, Settings as SettingsIcon, Pin, SquareCheck, UserRound,
+  Search as SearchIcon, Settings as SettingsIcon, Pin, SquareCheck, Trash2, UserRound,
 } from 'lucide-react';
 import { formatDue, isPerson, personOf } from '@todoer/core';
 import type { Id, Now, Project, Section, State, Task } from '@todoer/core';
@@ -60,6 +60,7 @@ const NAVIGATION: Command[] = [
   { key: 'inbox', icon: <Inbox size={18} />, label: 'Go to Uncategorized', words: GO_TO_INBOX, shortcut: 'go.inbox', onPick: () => navigate({ name: 'inbox' }) },
   { key: 'upcoming', icon: <CalendarDays size={18} />, label: 'Go to Calendar', words: 'go to calendar upcoming', shortcut: 'go.upcoming', onPick: () => navigate({ name: 'upcoming' }) },
   { key: 'completed', icon: <CircleCheck size={18} />, label: 'Go to Completed', words: 'go to completed history goals streaks', onPick: () => navigate({ name: 'completed' }) },
+  { key: 'deleted', icon: <Trash2 size={18} />, label: 'Go to Recently deleted', words: 'go to recently deleted trash restore bin', onPick: () => navigate({ name: 'deleted' }) },
 ];
 
 const ACTIONS: Command[] = [

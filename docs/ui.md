@@ -11,7 +11,7 @@ Light theme: page #fff, sidebar #fcfaf8, text #202020, divider #eee, same hues d
 System UI font. Body 14/20. Page title 26 bold. Section heading 14 bold. Meta line 12. Sidebar rows 14, headings 14 semibold #ccc.
 
 ## Shell
-- Sidebar 225px, padding 12. Top row: collapse icon left, search icon right. Then "Add task" (coral, filled plus). Then Home, Calendar, each a 34px row: 20px icon, label, right-aligned faint count (Home's count coral). "Projects" heading, then Uncategorized (the Inbox) unless it is empty, then the other projects with colored icon and count. Bottom: account/settings, notifications, help.
+- Sidebar 225px, padding 12. Top row: collapse icon left, search icon right. Then "Add task" (coral, filled plus). Then Home, Calendar, each a 34px row: 20px icon, label, right-aligned faint count (Home's count coral). "Projects" heading, then Uncategorized (the Inbox) unless it is empty, then the other projects with colored icon and count. Bottom: Settings, then icons for Completed and Recently deleted.
 - Content: top bar 56px with breadcrumb left ("Projects /") and Display and more buttons right; the title moves into the bar once scrolled. List column 800px wide, centered.
 - Calendar and board use the full content width.
 
@@ -35,12 +35,16 @@ A person's card has a 26px circle with initials, its ring in the priority color,
 
 ## Calendar
 Title, "December 2026" below, right side: previous, Today, next. The month grid fills the height with 4 to 6 weeks and scrolls without pages, this week at the top, Sunday first, day number at top right of each cell, today's number in a coral square, past days faint, every other month a shade lighter, a 2px line and "April 1" where a month begins. Pills 20px tall filled with the priority color darkened (p1 #7d3a37, p2 #7a4d12, p3 #23457d, p4 #333), checkbox, cut-off title, time, alert and repeat icons; deadline entries use a target icon. "N more" opens that day; tasks can be dragged out of it, and it hides meanwhile.
+The week with a mouse: seven columns in one scrolling grid, 48px per hour, opened at 7 AM or the earliest task before. Stuck to its top are the days and, up to 40% of the height, what has no time. A task takes up half an hour; tasks too close share the width. A coral line shows the present time; while dragging, a blue bar shows the time of a drop. On touch screens the week is a list of days.
 
 ## Search
 640px panel, 160px from the top: field with "Search or type a command", then Recently viewed, Navigation with shortcut hints, then results.
 
 ## Completed
 Goal cards, then the activity card: 53 weeks of 11px squares 3px apart (14px on the phone, where it scrolls and opens at today), rows from the chosen first day of the week, five shades of green. Its heading is the year's total, or the day under the mouse or tapped. Then the history by day.
+
+## Recently deleted
+The rows of the history by day: ring, check, section or project icon; name with "5 subtasks" below; project, time and a Restore button.
 
 ## Phone (under 640px)
 Sidebar becomes a drawer; bottom bar with Home, Inbox, Calendar, Browse; round Add button bottom right; dialogs become bottom sheets; touch targets at least 44px; swipe right completes, swipe left schedules.

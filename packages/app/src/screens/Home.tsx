@@ -13,6 +13,7 @@ import { EmptyState } from './EmptyState.tsx';
 import { GroupHeading } from './GroupHeading.tsx';
 import { MissedTasks } from './MissedTasks.tsx';
 import { NextDeadlines } from './NextDeadlines.tsx';
+import { ReachOut } from './ReachOut.tsx';
 import css from './screens.module.css';
 
 export function Home(): ReactNode {
@@ -35,6 +36,8 @@ export function Home(): ReactNode {
         </section>
 
         {missed.length > 0 && <MissedTasks tasks={missed} drag="home" />}
+
+        <ReachOut />
 
         <NextDeadlines />
 

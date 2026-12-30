@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Id, ISODate } from '@todoer/core';
 import { useAppState, useToday } from '../../data/index.ts';
 import { useSettings } from '../../data/settings.ts';
+import { dueOn } from '../../quickadd/index.ts';
 import { openQuickAdd } from '../../shell/dialogs.ts';
 import { keysFor } from '../../shell/shortcut-catalog.ts';
 import { useShortcut } from '../../shell/shortcuts.ts';
@@ -11,13 +12,14 @@ import { isDragging } from '../../tasks/drag-state.ts';
 import { TaskShortcuts } from '../../tasks/TaskShortcuts.tsx';
 import { Button, IconButton } from '../../ui/index.ts';
 import { Segmented } from '../Segmented.tsx';
-import { allDay, monthTitle, startOfWeek, step } from './dates.ts';
+import { monthTitle, startOfWeek, step } from './dates.ts';
 import type { Period } from './dates.ts';
 import { DayDrag } from './DayDrag.tsx';
 import { DayList } from './DayList.tsx';
 import { useEdgeScroll } from './edge-scroll.ts';
 import { MonthGrid } from './MonthGrid.tsx';
 import type { MonthHandle } from './MonthGrid.tsx';
+import type { WeekHandle } from './WeekHours.tsx';
 import { WeekView } from './WeekView.tsx';
 import css from './calendar.module.css';
 
@@ -42,6 +44,7 @@ export function Calendar({ projectId, periods, period, onPeriod }: CalendarProps
   const date = chosen ?? today;
   const grid = useRef<HTMLDivElement>(null);
   const weeks = useRef<MonthHandle>(null);
+  const hours = useRef<WeekHandle>(null);
   const go = (by: 1 | -1): void => {
     let next = step(period, date, by, today);
     if (period === 'month') {
@@ -59,7 +62,7 @@ export function Calendar({ projectId, periods, period, onPeriod }: CalendarProps
   const onToolbarWheel = (event: WheelEvent): void => {
     if (!event.ctrlKey && !event.shiftKey) grid.current?.scrollBy({ top: event.deltaY });
   };
-  const add = (day: ISODate): void => void openQuickAdd({ projectId, due: allDay(day) });
+  const add = (day: ISODate, time?: string): void => void openQuickAdd({ projectId, due: dueOn(day, time) });
 
   const edge = useEdgeScroll(grid);
 
@@ -78,7 +81,11 @@ export function Calendar({ projectId, periods, period, onPeriod }: CalendarProps
   const unit = period === 'month' ? 'month' : 'week';
   const first = period === 'week' ? startOfWeek(date, weekStart) : date;
   return (
-    <DayDrag className={css.calendar} onMove={edge.onMove} onEnd={edge.onEnd} view={grid}>
+    <DayDrag
+      className={css.calendar} view={grid} hours={hours}
+      onMove={(at) => { edge.onMove(at); hours.current?.point(at); }}
+      onEnd={() => { edge.onEnd(); hours.current?.point(null); }}
+    >
       <div className={css.toolbar} onWheel={onToolbarWheel}>
         <h2 className={css.period} aria-live="polite">{monthTitle(first)}</h2>
         <Segmented
@@ -93,7 +100,7 @@ export function Calendar({ projectId, periods, period, onPeriod }: CalendarProps
       </div>
       {period !== 'list' && (
         <div style={{ display: 'contents' }} onPointerOver={onEntry} onPointerLeave={() => setCurrent(null)} onFocus={onEntry}>
-          {period === 'month' ? <MonthGrid ref={weeks} start={date} projectId={projectId} onAdd={add} onShow={setChosen} grid={grid} /> : <WeekView start={first} projectId={projectId} onAdd={add} />}
+          {period === 'month' ? <MonthGrid ref={weeks} start={date} projectId={projectId} onAdd={add} onShow={setChosen} grid={grid} /> : <WeekView ref={hours} start={first} projectId={projectId} onAdd={add} grid={grid} />}
           {task && !task.deleted && <TaskShortcuts layer={PAGE} task={task} onEdit={() => void openQuickAdd({ taskId: task.id })} />}
         </div>
       )}

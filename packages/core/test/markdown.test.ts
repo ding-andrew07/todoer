@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { diffProject, parseProject, planFolder, renderProject } from '../src/markdown.ts';
-import type { PlanOptions } from '../src/markdown.ts';
+import type { DocAlert, PlanOptions } from '../src/markdown.ts';
 import { applyPatches, ClockSource, emptyState, execute, isBlankName } from '../src/store.ts';
 import type { Command, Ctx } from '../src/store.ts';
 import type { Alert, Due, Patch, Priority, State, Task } from '../src/types.ts';
@@ -164,6 +164,7 @@ describe('parseProject', () => {
     ['- [ ] A (due: 2026-12-31 | next: 2026-12-31)', /repeating/],
     ['- [ ] A (deadline: friday)', /not a date like/],
     ['- [ ] A (alert: soon)', /not like 30m/],
+    ['- [ ] A (alert: before deadline)', /not like 30m/],
     ['- [ ] A (p1) more', /comes after the details/],
     ['- [ ] A <!-- note -->', /only comment allowed/],
     ['- [ ] ', /no title/],
@@ -656,6 +657,7 @@ const due = fc.oneof(
 );
 const alerts = fc.array(fc.oneof(
   fc.nat({ max: 5000 }).map((minutesBefore): Omit<Alert, 'id'> => ({ type: 'relative', minutesBefore } as Alert)),
+  fc.nat({ max: 5000 }).map((minutesBefore): Omit<Alert, 'id'> => ({ type: 'deadline', minutesBefore } as Alert)),
   fc.constant({ type: 'absolute', at: '2026-12-31T09:00' } as Alert),
 ), { maxLength: 3 }).map((list) => list.map((a, i) => ({ ...a, id: `al${i}` }) as Alert));
 
@@ -683,11 +685,13 @@ function build(seed: typeof seeds extends fc.Arbitrary<infer S> ? S : never): St
   ]);
 }
 
+const alertFact = (a: DocAlert) => (a.type === 'absolute' ? a.at : `${a.type} ${a.minutesBefore}`);
+
 /** What the file promises to preserve about a task. */
 const facts = (t: Task) => ({
   id: t.id, title: t.title, description: t.description, priority: t.priority, deadline: t.deadline, reminder: t.reminder,
   due: t.due && (t.due.recurring ? { text: t.due.string, next: t.due.date } : { text: t.due.date, next: null }),
-  alerts: t.alerts.map((a) => (a.type === 'relative' ? a.minutesBefore : a.at)).sort(),
+  alerts: t.alerts.map(alertFact).sort(),
   parent: t.parentId, section: t.sectionId,
 });
 
@@ -703,7 +707,7 @@ describe('properties', () => {
       expect(doc.sections.map((x) => [x.id, x.name])).toEqual(seed.sections.map((name, i) => [`s${i}`, name]));
       const parsed = doc.tasks.map((t) => ({
         id: t.id, title: t.title, description: t.description, priority: t.priority, deadline: t.deadline, reminder: t.reminder, due: t.due,
-        alerts: t.alerts.map((a) => (a.type === 'relative' ? a.minutesBefore : a.at)).sort(),
+        alerts: t.alerts.map(alertFact).sort(),
         parent: t.parent === null ? null : doc.tasks[t.parent]!.id, section: t.section === null ? null : doc.sections[t.section]!.id,
       }));
       const byId = (a: { id: string | null }, b: { id: string | null }) => (a.id! < b.id! ? -1 : 1);

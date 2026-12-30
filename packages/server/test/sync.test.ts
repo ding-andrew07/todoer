@@ -75,7 +75,7 @@ const command: fc.Arbitrary<Command> = fc.oneof(
   fc.record({
     type: fc.constant('task.add' as const), id, title, projectId: id, priority: fc.constantFrom(1 as const, 3 as const),
     due: fc.constantFrom({ date: '2026-12-24', string: 'every day', recurring: true }, { date: '2026-12-26T15:00', string: 'x', recurring: false }),
-    alerts: fc.constant<Alert[]>([{ id: 'a1', type: 'relative', minutesBefore: 30 }, { id: 'a2', type: 'absolute', at: '2026-12-26T09:00' }]),
+    alerts: fc.constant<Alert[]>([{ id: 'a1', type: 'relative', minutesBefore: 30 }, { id: 'a2', type: 'absolute', at: '2026-12-26T09:00' }, { id: 'a3', type: 'deadline', minutesBefore: 1440 }]),
     deadline: fc.constantFrom('2026-12-31', '2026-12-31T15:00'),
   }),
   fc.record({ type: fc.constant('task.update' as const), id, fields: fc.record({ title, description: title }) }),
@@ -205,7 +205,7 @@ describe('sync', () => {
         { title: 'x'.repeat(20_001) }, { priority: 5 }, { priority: '1' }, { deadline: '2026-02-30' }, { deadline: '2026-12-31T25:00' }, { deadline: '25/12/2026' },
         { due: {} }, { due: { date: '2026-12-25T25:00', string: '', recurring: false } },
         { due: { date: '2026-12-25', string: '', recurring: false, extra: 1 } }, { alerts: {} },
-        { alerts: [{ id: 'a', type: 'relative', at: '2026-12-25T09:00' }] }, { order: '' }, { order: 'a-b' },
+        { alerts: [{ id: 'a', type: 'relative', at: '2026-12-25T09:00' }] }, { alerts: [{ id: 'a', type: 'deadline', minutesBefore: 0.5 }] }, { order: '' }, { order: 'a-b' },
         { completedAt: 'yesterday' }, { completedAt: 0 }, { deleted: 0 }, { projectId: null },
       ].map((fields) => push(patch(fields))),
       push(patch({ view: { layout: 'list' } }, 'project')), push(patch({ view: { ...view, layout: 'table' } }, 'project')),

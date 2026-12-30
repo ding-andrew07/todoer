@@ -6,7 +6,7 @@ import {
   app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, powerMonitor, safeStorage, screen, shell, Tray,
 } from 'electron';
 import type { IpcMainInvokeEvent, MenuItemConstructorOptions, NativeImage } from 'electron';
-import { formatDue } from '@todoer/core';
+import { alertBody } from '@todoer/core';
 import { createServer } from '@todoer/server';
 import type { TodoerServer } from '@todoer/server';
 import { startAlerts } from './alerts.ts';
@@ -276,8 +276,9 @@ function showAlerts(list: DueAlert[], late: boolean): void {
   const pad = (n: number): string => String(n).padStart(2, '0');
   const at = new Date();
   const now = { date: `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, time: `${pad(at.getHours())}:${pad(at.getMinutes())}` };
-  for (const { taskId, title, due } of list) {
-    const when = due ? formatDue({ ...due, recurring: false }, now) : '';
+  for (const alert of list) {
+    const { taskId, title } = alert;
+    const when = alertBody(alert, now);
     notify(title, late ? `Missed alert${when && ` - ${when}`}` : when, () => {
       showWindow();
       openTask(taskId);

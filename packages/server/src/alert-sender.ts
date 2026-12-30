@@ -1,6 +1,6 @@
 /** Sends due alerts to every subscribed device, each in its own time zone. */
 import { createHash } from 'node:crypto';
-import { applyPatches, emptyState, formatDue, openAlerts } from '@todoer/core';
+import { alertBody, applyPatches, emptyState, openAlerts } from '@todoer/core';
 import type { Now, OpenAlert, State } from '@todoer/core';
 import type { Device, PushStore } from './push-store.ts';
 import type { Store } from './store.ts';
@@ -190,9 +190,9 @@ function localNow(ms: number, timeZone: string): Now {
 }
 
 export function alertPayload(alert: OpenAlert, timeZone: string, nowMs: number): object {
-  const { taskId, due, at } = alert;
+  const { taskId, at } = alert;
   const title = [...alert.title].slice(0, TITLE_CHARS).join('');
-  return { type: 'alert', taskId, title, body: due ? formatDue({ ...due, recurring: false }, localNow(nowMs, timeZone)) : '', at };
+  return { type: 'alert', taskId, title, body: alertBody(alert, localNow(nowMs, timeZone)), at };
 }
 
 const topicOf = (alert: OpenAlert): string =>

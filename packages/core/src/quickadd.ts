@@ -78,7 +78,7 @@ const BRACES = /\{([^{}]*)\}/g;
 const PRIORITY = new RegExp(`${START}(?:p|!!)([1-4])${END}`, 'gi');
 const PRIORITY_MARK = new RegExp(`${START}!!([1-4])${END}`, 'g');
 const RELATIVE_ALERT = new RegExp(
-  `${START}!(\\d{1,5})\\s*(minutes?|mins?|m|hours?|hrs?|hr|h|days?|d|weeks?|w)\\s+before${END}`,
+  `${START}!(\\d{1,5})\\s*(minutes?|mins?|m|hours?|hrs?|hr|h|days?|d|weeks?|w)\\s+before(\\s+(?:the\\s+)?deadline)?${END}`,
   'gi',
 );
 /** "@3pm" is left out: it reads as "at 3pm". */
@@ -215,8 +215,8 @@ function readDue(text: string, now: Now): Reading | null {
 }
 
 function sameAlert(a: AlertDraft, b: AlertDraft): boolean {
-  if (a.type === 'relative') return b.type === 'relative' && a.minutesBefore === b.minutesBefore;
-  return b.type === 'absolute' && a.at === b.at;
+  if (a.type === 'absolute') return b.type === 'absolute' && a.at === b.at;
+  return a.type === b.type && a.minutesBefore === b.minutesBefore;
 }
 
 function buildTitle(text: string, tokens: readonly TextRange[]): string {
@@ -293,7 +293,7 @@ export function parseQuickAdd(text: string, ctx: QuickAddContext): QuickAddResul
   const alertHits: Found<AlertDraft>[] = matches(RELATIVE_ALERT, open).map(({ start, end, value }) => ({
     start,
     end,
-    value: { type: 'relative', minutesBefore: Number(value[1]) * UNIT_MINUTES[value[2]![0]!.toLowerCase()]! },
+    value: { type: value[3] ? 'deadline' : 'relative', minutesBefore: Number(value[1]) * UNIT_MINUTES[value[2]![0]!.toLowerCase()]! },
   }));
   open = block(open, alertHits);
   for (let i = open.indexOf('!'); i !== -1; i = open.indexOf('!', i + 1)) {

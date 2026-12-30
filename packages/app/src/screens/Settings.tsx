@@ -14,6 +14,7 @@ import { Choice } from './Choice.tsx';
 import { desktop, MarkdownFolder } from './MarkdownFolder.tsx';
 import { ServerPage, StartWithWindows } from './settings-server.tsx';
 import css from './Settings.module.css';
+import form from './settings-server.module.css';
 
 export interface SettingsProps {
   tab?: 'general' | 'theme' | 'goals' | 'alerts' | 'sync' | 'server' | 'markdown';
@@ -67,7 +68,7 @@ const WEEK_STARTS: { value: Values['weekStart']; label: string }[] = [
 ];
 
 function General(): ReactNode {
-  const { theme, weekStart } = useSettings();
+  const { theme, weekStart, homePeople } = useSettings();
   return (
     <>
       <div className={css.field}>
@@ -77,6 +78,13 @@ function General(): ReactNode {
       <div className={css.field}>
         <h4>Week starts on</h4>
         <Choice label="Week starts on" options={WEEK_STARTS} value={weekStart} onChange={(value) => updateSettings({ weekStart: value })} />
+      </div>
+      <div className={css.field}>
+        <h4>Home</h4>
+        <label className={form.check}>
+          <input type="checkbox" checked={homePeople} onChange={(event) => updateSettings({ homePeople: event.target.checked })} />
+          Show people it is time to be in touch with
+        </label>
       </div>
       <StartWithWindows />
       <p className={css.note}>Settings apply to this device only.</p>

@@ -298,9 +298,85 @@ export function movedAway(state: State, clock: ClockSource): Patch[] {
   ];
 }
 
-/** What a reminder cannot keep: a date, and the alerts counted from one. */
+/** What a reminder cannot keep: a date, and the alerts counted from it. */
 const undated = (alerts: readonly Alert[]): { due: null; alerts: Alert[] } =>
-  ({ due: null, alerts: alerts.filter((a) => a.type === 'absolute') });
+  ({ due: null, alerts: alerts.filter((a) => a.type !== 'relative') });
+
+// ---------- Deleted things ----------
+// Nothing is ever erased, only marked, so all of it can come back.
+
+export interface Deleted {
+  type: 'task' | 'project' | 'section';
+  id: Id;
+  /** Name or title. */
+  name: string;
+  /** In ms since 1970. */
+  at: number;
+  /** All that went with it and comes back with it, itself included. */
+  items: { type: 'task' | 'project' | 'section'; id: Id }[];
+}
+
+/** Deleting a task and its subtasks takes a few milliseconds; two deletions by hand are further apart. */
+const ONE_ACT_MS = 500;
+
+const actOf = (clock: Clock): { ms: number; device: string } => ({ ms: Number(clock.slice(0, 15)), device: clock.slice(22) });
+const isOneAct = (a: Clock, b: Clock): boolean => {
+  const [x, y] = [actOf(a), actOf(b)];
+  return x.device === y.device && Math.abs(x.ms - y.ms) <= ONE_ACT_MS;
+};
+
+/**
+ * What was deleted, newest first. A project or section has one entry with everything that was in it, and
+ * a task one with the subtasks that went along. Extra Inboxes are left out: two devices had made one each.
+ */
+export function deletedItems(state: State): Deleted[] {
+  const clockOf = (type: EntityType, id: Id): Clock => state.clocks.get(`${type}:${id}:deleted`) ?? '';
+  const out: Deleted[] = [];
+  // Everything deleted along with a project or section has its very clock: see deleteWithTasks.
+  const acts = new Map<Clock, Deleted>();
+  const entry = (type: Deleted['type'], id: Id, name: string, clock: Clock): Deleted => {
+    const made: Deleted = { type, id, name, at: actOf(clock).ms, items: [{ type, id }] };
+    out.push(made);
+    return made;
+  };
+  const gone = [...state.projects.values()].filter((p) => p.deleted && !p.isInbox);
+  const goneIds = new Map(gone.map((p) => [p.id, clockOf('project', p.id)]));
+  const isRoot = (p: Project): boolean => p.parentId === null || goneIds.get(p.parentId) !== goneIds.get(p.id);
+  for (const p of gone.filter(isRoot)) acts.set(goneIds.get(p.id)!, entry('project', p.id, p.name, goneIds.get(p.id)!));
+  for (const p of gone.filter((q) => !isRoot(q))) acts.get(goneIds.get(p.id)!)?.items.push({ type: 'project', id: p.id });
+  for (const s of state.sections.values()) {
+    if (!s.deleted) continue;
+    const clock = clockOf('section', s.id);
+    const act = acts.get(clock);
+    if (act) act.items.push({ type: 'section', id: s.id });
+    else acts.set(clock, entry('section', s.id, s.name, clock));
+  }
+
+  const single = new Map<Id, Clock>();
+  for (const t of state.tasks.values()) {
+    if (!t.deleted) continue;
+    const clock = clockOf('task', t.id);
+    const act = acts.get(clock);
+    if (act) act.items.push({ type: 'task', id: t.id });
+    else single.set(t.id, clock);
+  }
+  const roots = new Map<Id, Deleted>();
+  for (const [id, clock] of single) {
+    let top = id;
+    const seen = new Set([id]);
+    for (;;) {
+      const above = state.tasks.get(top)!.parentId;
+      const aboveClock = above === null || seen.has(above) ? undefined : single.get(above);
+      if (above === null || aboveClock === undefined || !isOneAct(aboveClock, clock)) break;
+      seen.add(above);
+      top = above;
+    }
+    let root = roots.get(top);
+    if (!root) roots.set(top, (root = entry('task', top, state.tasks.get(top)!.title, single.get(top)!)));
+    if (top !== id) root.items.push({ type: 'task', id });
+  }
+  return out.sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1));
+}
 
 /**
  * Takes the dates off open reminders. Commands never leave one, but reminders from before that rule
@@ -395,6 +471,8 @@ export type Command =
   | ({ type: 'contact.add'; id?: Id; personId: Id; date: ISODate; kind: ContactKind } & ContactFields)
   | { type: 'contact.update'; id: Id; fields: ContactFields }
   | { type: 'contact.delete'; id: Id }
+  /** Brings back something deleted, with all that went with it: see deletedItems. */
+  | { type: 'restore'; item: Pick<Deleted, 'type' | 'id'> }
   | { type: 'batch'; commands: Command[] };
 
 export interface Ctx {
@@ -675,6 +753,12 @@ function run(tx: Transaction, c: Command): void {
     case 'contact.delete':
       if (tx.state.contacts.get(c.id)?.deleted === false) tx.set('contact', c.id, { deleted: true });
       return;
+
+    case 'restore': {
+      const found = deletedItems(tx.state).find((d) => d.type === c.item.type && d.id === c.item.id);
+      for (const { type, id } of found?.items ?? []) tx.set(type, id, { deleted: false });
+      return;
+    }
   }
 }
 

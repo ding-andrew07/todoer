@@ -20,7 +20,7 @@ export interface DocDue {
   next: string | null;
 }
 
-export type DocAlert = { type: 'relative'; minutesBefore: number } | { type: 'absolute'; at: ISODateTime };
+export type DocAlert = { type: 'relative' | 'deadline'; minutesBefore: number } | { type: 'absolute'; at: ISODateTime };
 
 export interface DocTask {
   line: number;
@@ -133,17 +133,19 @@ function formatMinutes(n: number): string {
 function parseAlert(s: string): DocAlert | null {
   const at = isoMoment(s);
   if (at) return at.includes('T') ? { type: 'absolute', at } : null;
-  const m = /^(?:(\d{1,5})d)? *(?:(\d{1,6})h)? *(?:(\d{1,7})m)?$/i.exec(s);
-  if (!m || s === '') return null;
-  return { type: 'relative', minutesBefore: Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) };
+  const [, time = '', deadline] = /^(.*?)( +before +deadline)?$/i.exec(s) ?? [];
+  const m = /^(?:(\d{1,5})d)? *(?:(\d{1,6})h)? *(?:(\d{1,7})m)?$/i.exec(time);
+  if (!m || time === '') return null;
+  return { type: deadline ? 'deadline' : 'relative', minutesBefore: Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) };
 }
 
-const alertText = (a: DocAlert) => (a.type === 'relative' ? formatMinutes(a.minutesBefore) : a.at);
+const alertText = (a: DocAlert) =>
+  (a.type === 'absolute' ? a.at : `${formatMinutes(a.minutesBefore)}${a.type === 'deadline' ? ' before deadline' : ''}`);
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 function alertRank(a: DocAlert): string {
-  return a.type === 'relative' ? `0${pad(a.minutesBefore, 12)}` : `1${a.at}`;
+  return a.type === 'absolute' ? `2${a.at}` : `${a.type === 'relative' ? 0 : 1}${pad(a.minutesBefore, 12)}`;
 }
 
 // ---------- Render ----------
@@ -289,7 +291,7 @@ function parseTaskText(src: string): Parsed {
       if (out.deadline === null) throw new BadLine(`deadline "${value}" is not a date like 2026-12-31 or 2026-12-31T15:00`);
     } else {
       const alert = parseAlert(value);
-      if (!alert) throw new BadLine(`alert "${value}" is not like 30m, 2h, 1d or 2026-12-31T09:00`);
+      if (!alert) throw new BadLine(`alert "${value}" is not like 30m, 2h, 1d, 1d before deadline or 2026-12-31T09:00`);
       out.alerts.push(alert);
     }
   }
@@ -983,9 +985,9 @@ function planFiles(
 
   const completions: Command[] = [];
   const newAlerts = (alerts: readonly DocAlert[]): Alert[] =>
-    alerts.map((a) => (a.type === 'relative'
-      ? { id: newId(), type: a.type, minutesBefore: a.minutesBefore }
-      : { id: newId(), type: a.type, at: a.at }));
+    alerts.map((a) => (a.type === 'absolute'
+      ? { id: newId(), type: a.type, at: a.at }
+      : { id: newId(), type: a.type, minutesBefore: a.minutesBefore }));
 
   const add = (e: Entry<DocTask>, group: string, position: Position): boolean => {
     const { title, description, priority, deadline, reminder, done } = e.item;

@@ -111,8 +111,30 @@ const SCENES: Record<string, Scene> = {
   'upcoming-month': { hash: '#/upcoming' },
   'upcoming-day': { hash: '#/upcoming', act: (page) => page.locator('main').getByRole('button', { name: /^\d+ more/ }).first().click() },
   'upcoming-week': { hash: '#/upcoming', act: (page) => page.getByText('Week', { exact: true }).click() },
+  'upcoming-week-drag': {
+    hash: '#/upcoming', on: 'desktop',
+    act: async (page) => {
+      await page.getByText('Week', { exact: true }).click();
+      await row(page, 'tomatoes').hover();
+      await page.mouse.down();
+      const to = (await page.locator('[data-hours="2026-03-12"]').boundingBox())!;
+      await page.mouse.move(to.x + 60, to.y + 8.3 * 48, { steps: 6 });
+    },
+  },
   'upcoming-list': { hash: '#/upcoming', act: (page) => page.getByText('List', { exact: true }).click() },
   'completed': { hash: '#/completed' },
+  'deleted': {
+    hash: '#/project/work', on: 'desktop',
+    act: async (page) => {
+      for (const id of ['review', 'badge']) {
+        await row(page, id).hover();
+        await keys(page, 'Shift+Delete');
+        await expect(row(page, id)).toHaveCount(0);
+      }
+      await page.getByRole('link', { name: 'Recently deleted' }).click();
+    },
+  },
+  'deleted-empty': { hash: '#/deleted', empty: true },
   'completed-empty': { hash: '#/completed', empty: true },
   'sign-in': { before: (page) => page.route('**/api/sync', (route) => route.fulfill({ status: 401, json: {} })) },
   'offline': {
@@ -122,6 +144,20 @@ const SCENES: Record<string, Scene> = {
       await page.route('**/api/**', (route) => route.abort());
       await page.getByRole('checkbox', { name: 'Complete Renew building badge' }).click();
       await expect(button(page, /^Offline/)).toBeVisible();
+    },
+  },
+  'quick-add-lines': {
+    act: async (page) => {
+      await button(page, 'Add task').first().click();
+      await page.getByRole('textbox', { name: 'Task name' }).fill('eggs\nmilk\nbread');
+      await expect(page.getByRole('dialog', { name: 'Add 3 tasks?' })).toBeVisible();
+    },
+  },
+  'picker-alerts-deadline': {
+    on: 'desktop',
+    act: async (page) => {
+      await quickAdd(page, 'Pay the tax {mar 20} !1 day before deadline');
+      await button(page, /^Alert: 1 day before deadline/).click();
     },
   },
   'search-screen': { hash: '#/search' },
