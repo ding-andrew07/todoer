@@ -509,10 +509,20 @@ export class RemoteLink {
         this.rouse();
       }, this.retryDelay(this.streamFailures));
     };
+    let first = true;
     this.remote.listen((cursor) => {
       if (stream.signal.aborted) return;
       this.remoteSeen = cursor;
-      if (this.idle && cursor > this.state.remoteCursor) this.rouse();
+      const began = first;
+      first = false;
+      if (!this.idle) return;
+      if (cursor > this.state.remoteCursor) this.rouse();
+      // A stream begins with where the server is. Less than it had means another database, put there just before.
+      else if (began && cursor < this.state.remoteCursor) {
+        this.askFirst = true;
+        this.forced = true;
+        this.rouse();
+      }
     }, signal).then(ended, ended);
   }
 
