@@ -40,6 +40,15 @@
 .chip > .remove { display: grid; place-items: center; flex: none; width: 24px; margin-left: -4px; border-radius: 5px; color: var(--text-faint); }
 .chip > .remove:hover { color: var(--text); }
 
+.toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 8px; border-radius: var(--radius); color: var(--text-faint); font-size: 13px; }
+.toggle:hover:enabled { background: var(--hover); }
+.toggle:disabled { opacity: .45; }
+.toggle i { position: relative; flex: none; width: 24px; height: 14px; border-radius: 7px; background: var(--text-faint); transition: background .12s; }
+.toggle i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; transition: translate .12s; }
+.toggle[aria-checked='true'] { color: var(--date-deadline); }
+.toggle[aria-checked='true'] i { background: var(--date-deadline); }
+.toggle[aria-checked='true'] i::after { translate: 10px 0; }
+
 .submit {
   display: grid;
   place-items: center;
@@ -57,7 +66,7 @@
   .texts { padding: 6px 14px 4px; }
   .description { margin-top: 0; }
   .description > * { min-height: 44px; padding: 11px 0; font-size: 16px; line-height: 22px; }
-  .chip { min-height: 46px; }
+  .chip, .toggle { min-height: 46px; }
   .chip > button:first-child { min-width: 44px; }
   .chip > .remove { width: 44px; }
   .submit { width: 44px; height: 44px; }

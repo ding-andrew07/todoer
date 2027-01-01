@@ -24,6 +24,7 @@
 - Stored and synced as moments in UTC, `2027-01-05T13:00Z`: `due.date`, `deadline`, `at` of a fixed alert and `dueDate` of a completion. Whole days, `2027-01-05`, have no zone and stay that day everywhere. A repeating `due` with a time also has `zone`, the IANA name its rule goes by.
 - Core's rules, the app and the Markdown files work with the device's wall clock. Each client converts at its edge: `localizer` for what it reads, `pinPatches` for what it writes. In local data `due.zone` is there only when it is another zone.
 - Times without a zone, from older versions and the import, count as local until the app turns them into moments after a sync (`pinOldTimes`), with a clock just above the old one so that later edits still win.
+- A task has one date: `due`, or `deadline` when its toggle is on. Where both are on the same day, from older versions, an import or Markdown, the app keeps only the deadline after a sync (`mergeDeadlines`), in the same way. With two different days both stay, and the task goes by its `due`.
 
 ## Alerts to phones
 Only with the server option `push: true` (`main.ts` sets it, the desktop app does not); otherwise `/api/push/*` is 404. All need the same sign-in as `/api/sync`.

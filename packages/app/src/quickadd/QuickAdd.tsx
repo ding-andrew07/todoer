@@ -10,7 +10,7 @@ import { act } from '../shell/actions.ts';
 import { confirm, openDatePicker } from '../shell/dialogs.ts';
 import { cx, Dialog, IconButton, openMenu, Popover, ProjectIcon, showToast, tip, useClickAway } from '../ui/index.ts';
 import type { MenuEntry } from '../ui/index.ts';
-import { addCommand, addLineCommands, choose, clear, cut, draftOf, editCommands, editText, ignore, isForPerson, newDraft, removeAlert, resolve } from './draft.ts';
+import { addCommand, addLineCommands, choose, clear, cut, draftOf, editCommands, editText, ignore, isForPerson, newDraft, removeAlert, resolve, setAsDeadline } from './draft.ts';
 import type { Draft, Part } from './draft.ts';
 import { SectionMark } from './MovePicker.tsx';
 import { forget, getKept, keep } from './kept.ts';
@@ -280,8 +280,8 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
     // The menu is gone by the time an entry opens its picker.
     const anchor = event.currentTarget;
     const items: MenuEntry[] = [
-      ...(draft.reminder || person ? [] : [{ label: 'Date', icon: <Calendar size={18} />, onSelect: () => pickDate(anchor) }]),
-      ...(person ? [] : [{ label: 'Deadline', icon: <Target size={18} />, onSelect: () => pickDeadline(anchor) }]),
+      ...(draft.reminder || person ? [] : [{ label: 'Date', icon: <Calendar size={18} />, onSelect: () => (task.asDeadline ? pickDeadline : pickDate)(anchor) }]),
+      ...(draft.reminder && !person ? [{ label: 'Deadline', icon: <Target size={18} />, onSelect: () => pickDeadline(anchor) }] : []),
       { label: 'Priority', icon: <Flag size={18} />, onSelect: () => pickPriority(anchor) },
       ...(person ? [] : [{ label: 'Alerts', icon: <AlarmClock size={18} />, onSelect: () => pickAlerts(anchor) }]),
       { label: 'Move to', icon: project && <ProjectIcon project={project} />, onSelect: () => pickPlace(anchor) },
@@ -338,18 +338,27 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
             icon={project && <ProjectIcon project={project} size={16} />} onOpen={pickPlace}
             onRemove={inInbox || parent || editing ? undefined : () => remove('place')}
           />
-          {!draft.reminder && (!person || task.due) && (
+          {!draft.reminder && (task.due || (!person && !task.asDeadline)) && (
             <Chip
               name="date" label={task.due ? formatDue(task.due, now) : null} title={task.due?.recurring ? ruleText(task.due) : undefined}
               tone={task.due ? `var(--date-${dateTone(task.due.date, now.date)})` : undefined}
               icon={task.due?.recurring ? <Repeat size={16} /> : <Calendar size={16} />} onOpen={pickDate} onRemove={() => remove('due')}
             />
           )}
-          {(task.deadline || draft.reminder) && (
+          {(task.deadline || draft.reminder || (task.asDeadline && !person)) && (
             <Chip
-              name="deadline" label={task.deadline && formatDue(dueOn(dayOf(task.deadline), timeOf(task.deadline)), now)} tone="var(--date-deadline)" icon={<Target size={16} />}
+              name="deadline" heading={draft.reminder ? undefined : 'Date'} label={task.deadline && formatDue(dueOn(dayOf(task.deadline), timeOf(task.deadline)), now)} tone="var(--date-deadline)" icon={<Target size={16} />}
               onOpen={pickDeadline} onRemove={() => remove('deadline')}
             />
+          )}
+          {!draft.reminder && (!person || task.asDeadline) && (
+            <button
+              type="button" role="switch" aria-checked={task.asDeadline} aria-label="Deadline" className={css.toggle} disabled={task.due?.recurring}
+              {...tip(task.due?.recurring ? 'A repeating task cannot be a deadline' : task.asDeadline ? 'The date is a deadline' : 'Make the date a deadline')}
+              onClick={() => { change((d) => setAsDeadline(d, !task.asDeadline, client.getState(), now)); field.current?.focus(); }}
+            >
+              <span>Deadline</span><i aria-hidden="true" />
+            </button>
           )}
           <Chip
             name="priority" label={task.priority === 4 ? null : `P${task.priority}`} icon={<PriorityFlag priority={task.priority} size={16} />}
@@ -388,6 +397,8 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
 interface ChipProps {
   /** What it sets, such as "date". */
   name: string;
+  /** What it is called while not set. Default: the name. */
+  heading?: string;
   /** null: not set, shown faintly under its name. */
   label: string | null;
   icon: ReactNode;
@@ -397,14 +408,14 @@ interface ChipProps {
   onRemove?: () => void;
 }
 
-function Chip({ name, label, icon, tone, title, onOpen, onRemove }: ChipProps): ReactNode {
+function Chip({ name, heading: unset, label, icon, tone, title, onOpen, onRemove }: ChipProps): ReactNode {
   const heading = name[0]!.toUpperCase() + name.slice(1);
-  const content = <>{icon}<span>{label ?? heading}</span></>;
+  const content = <>{icon}<span>{label ?? unset ?? heading}</span></>;
   return (
     <span className={cx(css.chip, label === null && css.unset)} style={{ color: tone }} data-chip={name}>
       {onOpen ? (
         <button
-          type="button" aria-haspopup="dialog" aria-label={label === null ? heading : `${heading}: ${label}`}
+          type="button" aria-haspopup="dialog" aria-label={label === null ? unset ?? heading : `${heading}: ${label}`}
           onClick={(e) => onOpen(e.currentTarget)} {...(title ? tip(title) : {})}
         >
           {content}

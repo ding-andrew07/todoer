@@ -56,7 +56,7 @@ export function DayDrag({ onMove, onEnd, view, hours, className, children }: Day
 export function moveCommand(task: Task, kind: CalendarEntry['kind'], day: ISODate, time?: string | null): Command | null {
   if (kind === 'deadline') {
     const deadline = time === undefined ? deadlineOn(task.deadline, day) : dueOn(day, time).date;
-    return deadline === task.deadline ? null : { type: 'task.update', id: task.id, fields: deadlineFields(task, deadline) };
+    return deadline === task.deadline ? null : { type: 'task.update', id: task.id, fields: deadlineFields(task, deadline, newId) };
   }
   const there = time === undefined ? setDay(task.due, day) : dueOn(day, time);
   if (there.date === task.due?.date) return null;

@@ -313,7 +313,7 @@ for (const [width, height] of [[390, 844], [360, 740]] as const) {
       await task.getByRole('button', { name: 'More actions' }).first().tap();
       await check('task menu');
       await back();
-      for (const field of ['Date', 'Deadline', 'Alerts', 'Project']) {
+      for (const field of ['Date', 'Alerts', 'Project']) {
         await task.getByRole('button', { name: new RegExp(`^${field}:`) }).tap();
         await expect(page.getByRole('dialog')).toHaveCount(2);
         await check(field);

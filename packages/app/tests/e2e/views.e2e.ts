@@ -116,7 +116,7 @@ test('without reminders, a task marked as one is like any other', async ({ page,
   await expect(missed).toBeVisible();
   await expect(page.getByText(/reminder/i)).toHaveCount(0);
   await pill(missed, 'oven').click({ button: 'right' });
-  await expect(page.getByRole('menuitem', { name: 'Deadline' })).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: 'Deadline' })).toBeVisible();
   await expect(page.getByText(/reminder/i)).toHaveCount(0);
   await page.keyboard.press('Escape');
 

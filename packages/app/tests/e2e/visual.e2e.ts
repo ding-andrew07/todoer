@@ -182,7 +182,7 @@ const SCENES: Record<string, Scene> = {
   'picker-time': { act: async (page) => { await quickAdd(page, 'Call friday'); await chip(page, 'date').click(); await button(page, 'Time').click(); } },
   'picker-repeat': { act: async (page) => { await quickAdd(page, 'Call friday'); await chip(page, 'date').click(); await button(page, 'Repeat').click(); } },
   'picker-alerts': { act: async (page) => { await quickAdd(page, 'Call friday 3pm'); await chip(page, 'alert').click(); } },
-  'picker-deadline': { hash: '#/project/work', act: async (page) => { await row(page, 'dentist').hover(); await keys(page, 'd'); }, on: 'desktop' },
+  'picker-deadline': { hash: '#/project/work', act: async (page) => { await row(page, 'dentist').hover(); await keys(page, 'd'); await keys(page, 't'); }, on: 'desktop' },
   'picker-move': { hash: '#/project/work', act: async (page) => { await row(page, 'dentist').hover(); await keys(page, 'v'); }, on: 'desktop' },
 
   'task': { hash: '#/task/review' },

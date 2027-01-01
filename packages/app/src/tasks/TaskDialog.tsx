@@ -2,14 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { AlarmClock, Calendar, ChevronDown, ChevronUp, Ellipsis, Pin, Repeat, Target, X } from 'lucide-react';
 import { contactsOf, isPerson, liveParent, locate, takePriorityMark } from '@todoer/core';
-import type { Id, Section, State, Task, TaskFields } from '@todoer/core';
-import { client, useAppState, useNow } from '../data/index.ts';
+import type { Id, QuickAddTokenKind, Section, State, Task, TaskFields } from '@todoer/core';
+import { client, newId, readNow, useAppState, useNow } from '../data/index.ts';
 import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../data/limits.ts';
 import { isReminder, REMINDERS } from '../features.ts';
 import { Avatar } from '../people/Avatar.tsx';
 import { PersonFields } from '../people/PersonFields.tsx';
 import { Timeline } from '../people/Timeline.tsx';
-import { alertLabel, dateTone, PriorityFlag, ruleText } from '../quickadd/index.ts';
+import { draftOf, editCommands, editText, ignore, resolve } from '../quickadd/draft.ts';
+import type { Draft } from '../quickadd/draft.ts';
+import { alertLabel, dateTone, isDeadline, PriorityFlag, ruleText } from '../quickadd/index.ts';
+import { Marked, tokenAt } from '../quickadd/TitleField.tsx';
 import { act } from '../shell/actions.ts';
 import { confirm } from '../shell/dialogs.ts';
 import { navigate, openTask } from '../shell/router.ts';
@@ -18,7 +21,7 @@ import { Checkbox, cx, Dialog, IconButton, InlineMarkdown, openMenu, plainText, 
 import { useLayerId } from '../ui/layers.tsx';
 import { Field } from './Field.tsx';
 import { subtaskNodes } from './rows.ts';
-import { pickAlerts, pickDeadline, pickDue, pickPlace, setDeadline, setDue, setReminder, toggleComplete } from './task-actions.ts';
+import { pickAlerts, pickDeadline, pickDue, pickPlace, setDeadline, setDue, setReminder, toggleComplete, toggleDeadline } from './task-actions.ts';
 import { deadlinePassed, deadlineText, dueText } from './task-dates.ts';
 import { menuLabel, priorityMenu, taskMenu } from './task-menu.tsx';
 import { forgetSubtasks, TaskList } from './TaskList.tsx';
@@ -179,37 +182,57 @@ interface TextFieldProps {
   className?: string;
 }
 
+/** What is recognized in the title of an open task, besides !!1 to !!4. */
+const IN_TITLE: readonly QuickAddTokenKind[] = ['due', 'deadline'];
+
 /**
  * Text that turns into a field where it is clicked. Leaving it in any way saves, only Escape takes
  * the changes back, after a question for the longer description. A new task from sync replaces the text unless it is being edited.
+ * Dates typed into the title become the date of the task, or its deadline if it has one. A click on one leaves it as text.
  */
 function TextField({ field, task, name, label, limit, className }: TextFieldProps): ReactNode {
   const own = useRef<HTMLTextAreaElement>(null);
   const ref = field ?? own;
   const saved = task[name];
   const [draft, setDraft] = useState<string | null>(null);
+  /** The title as Quick Add reads it, now and when editing began: words that were there already mean nothing. */
+  const [title, setTitle] = useState<{ first: Draft; draft: Draft } | null>(null);
   /** The text when editing began. Without a change there is nothing to save over a newer text from another device. */
   const before = useRef(saved);
   const asking = useRef(false);
-  const latest = useRef<{ id: Id; draft: string | null }>({ id: task.id, draft });
+  const latest = useRef({ id: task.id, draft, title });
   useEffect(() => {
-    latest.current = { id: task.id, draft };
+    latest.current = { id: task.id, draft, title };
   });
 
   const [save] = useState(() => (): void => {
-    const { id, draft: text } = latest.current;
+    const { id, draft: text, title: typing } = latest.current;
     latest.current.draft = null;
     setDraft(null);
+    setTitle(null);
     if (text === null || text === before.current) return;
-    const typed = name === 'title' ? text.replaceAll(/\s*\n\s*/g, ' ').trim() : text.trimEnd();
+    const state = client.getState();
+    const read = typing && resolve(typing.draft, state, readNow(), IN_TITLE);
+    // A date alone is the title, as a task needs one.
+    const dated = read !== null && read.tokens.length > 0 && read.title !== '';
+    const typed = dated ? read.title : name === 'title' ? text.replaceAll(/\s*\n\s*/g, ' ').trim() : text.trimEnd();
     // Only a mark typed just now counts, not one that was already part of the title.
     const mark = name === 'title' && !takePriorityMark(before.current) ? takePriorityMark(typed) : null;
     const value = mark?.title ?? typed;
-    const now = client.getState().tasks.get(id);
+    const now = state.tasks.get(id);
     const fields: TaskFields = {};
+    if (dated) {
+      for (const command of editCommands(typing!.draft, typing!.first, id, state, readNow(), newId, IN_TITLE)) {
+        if (command.type !== 'task.update') continue;
+        const { due, deadline, alerts } = command.fields;
+        Object.assign(fields, { ...(due !== undefined && { due }), ...(deadline !== undefined && { deadline }), ...(alerts && { alerts }) });
+      }
+    }
+    const said = fields.deadline ? `Deadline set to ${deadlineText(fields.deadline, readNow().date)}`
+      : fields.due ? `Date set to ${dueText(fields.due, readNow().date)}` : undefined;
     if (now?.[name] !== value && (name !== 'title' || value !== '')) fields[name] = value;
     if (mark && now?.priority !== mark.priority) fields.priority = mark.priority;
-    if (Object.keys(fields).length > 0) act({ type: 'task.update', id, fields });
+    if (Object.keys(fields).length > 0) act({ type: 'task.update', id, fields }, said);
   });
   // Closing the dialog or the window does not always take the focus away first.
   useEffect(() => {
@@ -241,11 +264,13 @@ function TextField({ field, task, name, label, limit, className }: TextFieldProp
   };
 
   const text = draft ?? saved;
+  const now = useNow();
+  const tokens = title ? resolve(title.draft, client.getState(), now, IN_TITLE).tokens : [];
   return (
     <div className={cx(css.field, className)} data-editing={draft !== null || undefined}>
       {/* Gives the field its height, and shows the formatted text while it is not being edited. */}
       <div className={css.shown} data-empty={text === '' || undefined} aria-hidden="true">
-        {draft === null && saved !== '' ? <InlineMarkdown text={saved} /> : text || label}{'\u200b'}
+        {draft === null && saved !== '' ? <InlineMarkdown text={saved} /> : tokens.length > 0 ? <Marked text={text} tokens={tokens} /> : text || label}{'\u200b'}
       </div>
       <textarea
         ref={ref} aria-label={label} placeholder={label} rows={1} maxLength={limit} value={text}
@@ -253,8 +278,21 @@ function TextField({ field, task, name, label, limit, className }: TextFieldProp
           if (draft !== null) return;
           before.current = saved;
           setDraft(saved);
+          if (name !== 'title') return;
+          const first = draftOf(task, client.getState(), now);
+          setTitle({ first, draft: first });
         }}
-        onBlur={() => { if (!asking.current) save(); }} onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown}
+        onBlur={() => { if (!asking.current) save(); }} onKeyDown={onKeyDown}
+        onChange={(event) => {
+          const { value, selectionEnd } = event.target;
+          setDraft(value);
+          setTitle((t) => t && { ...t, draft: editText(t.draft, value, selectionEnd) });
+        }}
+        onClick={(event) => {
+          const { selectionStart, selectionEnd } = event.currentTarget;
+          const token = selectionStart === selectionEnd ? tokenAt(event, tokens) : undefined;
+          if (token) setTitle((t) => t && { ...t, draft: ignore(t.draft, token) });
+        }}
       />
     </div>
   );
@@ -266,21 +304,29 @@ function Fields({ task, person, project, icon, section }: { task: Task; person: 
   const now = useNow();
   const today = now.date;
   const { due, deadline } = task;
+  const asDeadline = isDeadline(task);
   return (
     <div className={css.right}>
       {person && <PersonFields person={task} />}
       <Field label="Project" icon={icon} value={section ? `${project} / ${section.name}` : project} onOpen={(at) => pickPlace(at, [task])} />
       {/* What people have no use for shows only when it was set before. */}
-      {!isReminder(task) && (!person || due) && <Field
+      {!isReminder(task) && (due || (!person && !asDeadline)) && <Field
         label="Date" icon={due?.recurring ? <Repeat size={16} /> : <Calendar size={16} />} value={due && dueText(due, today)} hint={due?.recurring ? ruleText(due) : undefined}
         color={due ? `var(--date-${dateTone(due.date, today)})` : undefined}
         onOpen={(at) => pickDue(at, [task])} onClear={() => setDue([task], null)}
       />}
-      {(!person || deadline !== null) && <Field
+      {(deadline !== null || isReminder(task)) && <Field
         label="Deadline" icon={<Target size={16} />} value={deadline && deadlineText(deadline, today)}
         color={deadline === null ? undefined : deadlinePassed(deadline, now) ? 'var(--date-overdue)' : 'var(--date-deadline)'}
         onOpen={(at) => pickDeadline(at, [task])} onClear={() => setDeadline([task], null)}
       />}
+      {!isReminder(task) && (!person || asDeadline) && (
+        <button type="button" role="switch" aria-checked={asDeadline} disabled={due?.recurring} className={cx(css.switch, css.item)} onClick={(e) => toggleDeadline(e.currentTarget, [task])}>
+          <Target size={16} />
+          <span>Deadline<small>{due?.recurring ? 'A repeating task cannot be a deadline' : asDeadline ? 'The date is when it must be done' : 'Make the date a deadline'}</small></span>
+          <i aria-hidden="true" />
+        </button>
+      )}
       <Field
         label="Priority" icon={<PriorityFlag priority={task.priority} size={16} />} value={`P${task.priority}`}
         onOpen={(anchor) => openMenu({ anchor, label: 'Priority', items: priorityMenu([task]) })}

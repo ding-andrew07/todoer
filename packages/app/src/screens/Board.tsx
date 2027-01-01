@@ -6,7 +6,7 @@ import type { Command, Id, Project, Section, Task, TaskGroup, TaskNode, ViewOpti
 import { client, useToday } from '../data/index.ts';
 import { useSettings } from '../data/settings.ts';
 import { isReminder } from '../features.ts';
-import { deadlineOn, setDay } from '../quickadd/index.ts';
+import { dateOf, deadlineOn, kindFields, setDay } from '../quickadd/index.ts';
 import { act } from '../shell/actions.ts';
 import { openQuickAdd } from '../shell/dialogs.ts';
 import { useShortcut } from '../shell/shortcuts.ts';
@@ -296,10 +296,14 @@ function regroup(view: ViewOptions, task: Task, column: string): Command | null 
         : { type: 'task.update', id: task.id, fields: { priority: Number(column) as Task['priority'] } };
     case 'date':
       return (task.due?.date.slice(0, 10) ?? null) === value ? null
-        : { type: 'task.update', id: task.id, fields: { due: value === null ? null : setDay(task.due, value) } };
+        : { type: 'task.update', id: task.id, fields: { ...(value !== null && kindFields(task, false)), due: value === null ? null : setDay(dateOf(task), value) } };
     case 'deadline':
-      return (task.deadline?.slice(0, 10) ?? null) === value ? null
-        : { type: 'task.update', id: task.id, fields: { deadline: value === null ? null : deadlineOn(task.deadline, value) } };
+      if ((task.deadline?.slice(0, 10) ?? null) === value || (value !== null && task.due?.recurring)) return null;
+      return {
+        type: 'task.update', id: task.id,
+        fields: value === null ? kindFields(task, false) ?? { deadline: null }
+          : { ...(task.deadline === null && kindFields(task, true)), deadline: deadlineOn(dateOf(task)?.date ?? null, value) },
+      };
     default: return null;
   }
 }

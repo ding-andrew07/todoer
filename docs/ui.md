@@ -20,10 +20,10 @@ Checkbox at the column's left edge, title 27px in. The checkbox is a ring. Remin
 Section heading: chevron in the gutter, bold name, faint count, button to collapse or expand all subtasks (only when there are any), more button right, divider below; 60px gap above. "Add task" row (coral plus, faint text) ends each group.
 
 ## Menus and dialogs
-- Task menu 248px wide, 32px items with icon left and shortcut right, grouped by dividers: Add above, Add below | Edit | Date: row of icon buttons (today, tomorrow, next week, more) | Priority: row of 4 flags | Deadline, Alerts, Keep as reminder | Move to, Duplicate, Copy link | Delete (red).
+- Task menu 248px wide, 32px items with icon left and shortcut right, grouped by dividers: Add above, Add below | Edit | Date: row of icon buttons (today, tomorrow, next week, more) | Priority: row of 4 flags | Deadline (on or off), Alerts, Keep as reminder | Move to, Duplicate, Copy link | Delete (red).
 - Date picker 250px: text field; Today, Tomorrow, Next week, Postpone (repeating only), No date, each with its weekday or date at the right; month grid (Sunday first) with a dot under busy days, selected day a filled coral circle; Time and Repeat buttons.
 - Quick Add 580px, near the top of the page: 16px title input with recognized words highlighted dark red; chip row (plus menu, project, date, priority, alert, each with x); cancel x and coral submit arrow.
-- Task dialog 864x618: header with project, up/down, more, close; left column title 20 bold, description, subtasks; right column 260px on #282828 with Project, Date, Deadline, Priority, Alerts, Reminder, separated by dividers. Reminders have no Date, here and in the menu.
+- Task dialog 864x618: header with project, up/down, more, close; left column title 20 bold, description, subtasks; right column 260px on #282828 with Project, Date (or Deadline), Deadline switch, Priority, Alerts, Reminder, separated by dividers. Reminders have no Date, here and in the menu.
 - Toast: bottom right, #3d3d3d, message, coral Undo, close; 10 seconds.
 - Selection toolbar: bottom center pill: "N selected", Date, Priority, Move to, Delete, more.
 

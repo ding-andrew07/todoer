@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import type { Task } from '@todoer/core';
+import { isReminder } from '../features.ts';
+import { dateOf } from '../quickadd/index.ts';
 import { act } from '../shell/actions.ts';
 import { keysFor } from '../shell/shortcut-catalog.ts';
 import type { ShortcutId } from '../shell/shortcut-catalog.ts';
@@ -13,7 +15,7 @@ import { clearSelection, currentSpot, focusRow, getSelection, listsIn, rowElemen
 import type { ListHandle } from './lists.ts';
 import { indentCommand, outdentCommand, withSubtrees } from './rows.ts';
 import {
-  completeChosen, deleteTasks, live, pickDeadline, pickDue, pickPlace, setDeadline, setDue,
+  completeChosen, deleteTasks, live, pickDeadline, pickDue, pickPlace, setDue, toggleDeadline,
 } from './task-actions.ts';
 import { priorityMenu } from './task-menu.tsx';
 
@@ -82,12 +84,10 @@ export function TaskShortcuts({ layer, task, onStep, onEdit }: TaskShortcutsProp
   useTasks('task.delete', (tasks) => keepingPlace(layer, tasks, () => deleteTasks(tasks)));
   useTasks('task.date', (tasks, at) => pickDue(at, tasks, (change) => keepingPlace(layer, tasks, change)));
   useTasks('task.noDate', (tasks) => {
-    if (tasks.some((t) => t.due !== null)) keepingPlace(layer, tasks, () => setDue(tasks, null));
+    if (tasks.some((t) => dateOf(t) !== null)) keepingPlace(layer, tasks, () => setDue(tasks, null));
   });
-  useTasks('task.deadline', (tasks, at) => pickDeadline(at, tasks));
-  useTasks('task.noDeadline', (tasks) => {
-    if (tasks.some((t) => t.deadline !== null)) setDeadline(tasks, null);
-  });
+  // Reminders have no other date than a deadline, so there is nothing to switch.
+  useTasks('task.deadline', (tasks, at) => (tasks.every(isReminder) ? pickDeadline : toggleDeadline)(at, tasks));
   useTasks('task.priority', (tasks, at) => openMenu({ anchor: at, label: `Priority (${keysFor('task.priority')})`, items: priorityMenu(tasks) }));
   useTasks('task.move', (tasks, at) => pickPlace(at, tasks, (change) => keepingPlace(layer, tasks, change)));
   useTasks('task.collapse', (tasks) => {

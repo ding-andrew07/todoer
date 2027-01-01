@@ -272,7 +272,7 @@ test('shortcut help can be filtered', async ({ page, open }) => {
   await page.keyboard.press('?');
   const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
   await page.keyboard.type('deadline');
-  await expect(dialog.getByRole('term')).toHaveText(['Set deadline', 'Remove deadline']);
+  await expect(dialog.getByRole('term')).toHaveText(['Deadline on or off']);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });

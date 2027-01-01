@@ -221,7 +221,7 @@ function viewOrder(state: State, view: ViewOptions): Compare {
 
 // ---------- Home ----------
 
-/** The day that decides where a task is on Home: once it has a date, that says when it will be done. */
+/** The day that decides where a task is on Home: its date, which may be a deadline. With both, the date says when it will be done. */
 const homeDay = (task: Task): ISODate | null => dueDay(task) ?? deadlineDay(task);
 
 export interface HomeView {
@@ -232,7 +232,7 @@ export interface HomeView {
 
 /**
  * Both lists go by priority. Within one the user's own arrangement comes first; tasks not arranged yet
- * follow, in Missed the oldest first. A task without a date is missed once the day of its deadline is over.
+ * follow, in Missed the oldest first. A deadline counts like a date: it is there on its day, and missed once that is over.
  */
 export function homeView(state: State, now: Now): HomeView {
   const today: Task[] = [];
@@ -241,7 +241,6 @@ export function homeView(state: State, now: Now): HomeView {
   for (const task of state.tasks.values()) {
     const day = homeDay(task);
     if (!task.reminder && (day === null || day > now.date)) continue;
-    if (!task.reminder && dueDay(task) === null && day === now.date) continue;
     if (!isActive(state, task)) continue;
     if (task.reminder) reminders.push(task);
     else if (day === now.date) today.push(task);

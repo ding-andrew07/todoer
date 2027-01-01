@@ -189,10 +189,13 @@ test('the keyboard: focus, date, priority, deadline, indent, fold, complete, del
   await page.keyboard.press('Enter');
   await expect.poll(() => task('bins')?.due?.date).toBe('2026-03-13');
   await page.keyboard.press('d');
+  await expect.poll(() => task('bins')).toMatchObject({ due: null, deadline: '2026-03-13' });
+  // Another date leaves it a deadline.
+  await page.keyboard.press('t');
   await page.getByRole('dialog', { name: 'Deadline' }).getByRole('button', { name: /^Tomorrow/ }).click();
-  await expect.poll(() => task('bins')?.deadline).toBe('2026-03-12');
-  await page.keyboard.press('Shift+D');
-  await expect.poll(() => task('bins')?.deadline).toBeNull();
+  await expect.poll(() => task('bins')).toMatchObject({ due: null, deadline: '2026-03-12' });
+  await page.keyboard.press('d');
+  await expect.poll(() => task('bins')).toMatchObject({ due: { date: '2026-03-12' }, deadline: null });
   await page.keyboard.press('v');
   await expect(page.getByRole('dialog', { name: 'Move to' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -338,9 +341,37 @@ test('the task dialog: text, fields, subtasks, previous and next', async ({ page
     await expect.poll(() => task('oven')).toMatchObject({ reminder: true, due: null });
     await expect(dialog.getByRole('button', { name: /^Date/ })).toHaveCount(0);
   }
-  await dialog.getByRole('button', { name: /^Deadline/ }).click();
+  const deadline = dialog.getByRole('switch', { name: /^Deadline/ });
+  if (task('oven')?.due) await dialog.getByRole('button', { name: 'Remove date' }).click();
+  // Without a date it asks for one.
+  await deadline.click();
   await page.getByRole('dialog', { name: 'Deadline' }).getByRole('button', { name: /^Tomorrow/ }).click();
-  await expect.poll(() => task('oven')?.deadline).toBe('2026-03-12');
+  await expect.poll(() => task('oven')).toMatchObject({ due: null, deadline: '2026-03-12' });
+  await expect(deadline).toBeChecked();
+  // A time typed into the title goes to the deadline, or to the date while the toggle is off.
+  const name = dialog.getByRole('textbox', { name: 'Task name' });
+  await name.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' 5pm');
+  await expect(dialog.locator('mark')).toHaveText(['5pm']);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => task('oven')).toMatchObject({ title: 'Clean the big oven', due: null, deadline: '2026-03-12T17:00' });
+  await deadline.click();
+  await expect.poll(() => task('oven')).toMatchObject({ due: { date: '2026-03-12T17:00' }, deadline: null });
+  await name.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' friday 8am');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => task('oven')).toMatchObject({ title: 'Clean the big oven', due: { date: '2026-03-13T08:00' }, deadline: null });
+  // A click on the marked words leaves them as text.
+  await name.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' monday');
+  const mark = (await dialog.locator('mark').boundingBox())!;
+  await page.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2);
+  await expect(dialog.locator('mark')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => task('oven')).toMatchObject({ title: 'Clean the big oven monday', due: { date: '2026-03-13T08:00' } });
 
   await dialog.getByRole('button', { name: 'Add subtask' }).click();
   for (const title of ['Racks', 'Door']) {

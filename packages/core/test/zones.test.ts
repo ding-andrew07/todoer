@@ -4,7 +4,7 @@ import { diffProject, renderProject } from '../src/markdown.ts';
 import { applyPatches, ClockSource, emptyState, execute } from '../src/store.ts';
 import type { Command } from '../src/store.ts';
 import type { Patch, State } from '../src/types.ts';
-import { localizer, nextDueIn, nowIn, pinOldTimes, pinPatches, toLocal, toMoment } from '../src/zones.ts';
+import { localizer, mergeDeadlines, nextDueIn, nowIn, pinOldTimes, pinPatches, toLocal, toMoment } from '../src/zones.ts';
 
 const NY = 'America/New_York';
 const PARIS = 'Europe/Paris';
@@ -94,6 +94,37 @@ describe('repeating rules', () => {
     expect(errors).toEqual([]);
     const after = act(state, '2027-01-04T12:00:00Z', PARIS, { type: 'batch', commands });
     expect(after.tasks.get('t')!.due).toEqual({ ...daily, date: '2027-01-07T13:00Z', zone: NY });
+  });
+});
+
+describe('mergeDeadlines', () => {
+  const made = (fields: object): State => applyPatches(emptyState(), [{ type: 'task', id: 't', clock: '000000000001000-00000-old', fields }]);
+  const due = (date: string, recurring = false) => ({ date, string: 'x', recurring });
+  const merged = (fields: object, zone = NY) => {
+    const state = made(fields);
+    return applyPatches(state, mergeDeadlines(state, zone)).tasks.get('t')!;
+  };
+
+  it('makes a task with both on one day a deadline, with the time and alerts of the date', () => {
+    expect(merged({ due: due('2027-01-05'), deadline: '2027-01-05' })).toMatchObject({ due: null, deadline: '2027-01-05' });
+    const alerts = [{ id: 'a', type: 'relative', minutesBefore: 30 }, { id: 'b', type: 'deadline', minutesBefore: 30 }, { id: 'c', type: 'absolute', at: '2027-01-26T14:00Z' }];
+    // 9 in the morning in Shanghai is the evening before in UTC.
+    expect(merged({ due: due('2027-01-27T01:00Z'), deadline: '2027-01-27', alerts }, 'Asia/Shanghai')).toMatchObject({
+      due: null, deadline: '2027-01-27T01:00Z', alerts: [{ id: 'a', type: 'deadline', minutesBefore: 30 }, { id: 'c' }],
+    });
+    expect(merged({ due: due('2027-01-05T13:00Z'), deadline: '2027-01-05T22:00Z' }).deadline).toBe('2027-01-05T22:00Z');
+  });
+
+  it('leaves alone two days, repeats, finished and deleted tasks, and does nothing twice', () => {
+    const same = { due: due('2027-01-05'), deadline: '2027-01-05' };
+    for (const fields of [
+      { ...same, deadline: '2027-01-06' }, { ...same, due: due('2027-01-05', true) }, { ...same, completedAt: '2027-01-01T00:00:00Z' },
+      { ...same, deleted: true }, { ...same, due: null }, { ...same, deadline: null },
+    ]) expect(mergeDeadlines(made(fields), NY)).toEqual([]);
+    const state = made(same);
+    const patches = mergeDeadlines(state, NY);
+    expect(patches).toEqual(mergeDeadlines(state, NY));
+    expect(mergeDeadlines(applyPatches(state, patches), NY)).toEqual([]);
   });
 });
 

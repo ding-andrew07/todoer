@@ -3,7 +3,7 @@ import { CalendarArrowDown, CalendarSearch, Pin } from 'lucide-react';
 import type { Command, Due, Task } from '@todoer/core';
 import { newId, useToday } from '../data/index.ts';
 import { REMINDERS } from '../features.ts';
-import { applyPicked, dueFields, setDay } from '../quickadd/index.ts';
+import { applyPicked, dateFields, dateOf, dueOn, isDeadline, setDay } from '../quickadd/index.ts';
 import { act } from '../shell/actions.ts';
 import { openDatePicker } from '../shell/dialogs.ts';
 import { setReminder } from '../tasks/task-actions.ts';
@@ -11,7 +11,7 @@ import { TaskList } from '../tasks/TaskList.tsx';
 import { Button } from '../ui/index.ts';
 import { GroupHeading } from './GroupHeading.tsx';
 
-const setDue = (task: Task, due: Due | null): Command => ({ type: 'task.update', id: task.id, fields: dueFields(task, due, newId) });
+const setDue = (task: Task, due: Due | null): Command => ({ type: 'task.update', id: task.id, fields: dateFields(task, due, newId) });
 const keep = (task: Task): Command => ({ type: 'task.setReminder', id: task.id, reminder: true });
 const counted = (n: number): string => `${n} ${n === 1 ? 'task' : 'tasks'}`;
 
@@ -45,14 +45,14 @@ export function MissedTasks({ tasks, drag }: { tasks: readonly Task[]; drag?: 'h
             Keep all as reminders
           </Button>
         )}
-        <Button variant="quiet" icon={<CalendarArrowDown size={16} />} onClick={() => all((t) => setDue(t, setDay(t.due, today)), `${counted(tasks.length)} moved to today`)}>
+        <Button variant="quiet" icon={<CalendarArrowDown size={16} />} onClick={() => all((t) => setDue(t, setDay(dateOf(t), today)), `${counted(tasks.length)} moved to today`)}>
           Move all to today
         </Button>
         <Button
           variant="quiet" icon={<CalendarSearch size={16} />}
           onClick={(event) => openDatePicker(event.currentTarget, {
             kind: 'due', value: null,
-            onPick: (due) => all((t) => setDue(t, applyPicked(t.due, due)), `Date changed for ${counted(tasks.length)}`),
+            onPick: (due) => all((t) => setDue(t, applyPicked(dateOf(t), due)), `Date changed for ${counted(tasks.length)}`),
           })}
         >
           Pick a date
@@ -66,13 +66,13 @@ export function MissedTasks({ tasks, drag }: { tasks: readonly Task[]; drag?: 'h
           drag,
           rowActions: (task) => [
             ...(REMINDERS ? [{ label: 'Keep as reminder', icon: <Pin size={18} />, onSelect: () => setReminder([task], true) }] : []),
-            { label: 'Move to today', icon: <CalendarArrowDown size={18} />, onSelect: () => act(setDue(task, setDay(task.due, today)), 'Moved to today') },
+            { label: 'Move to today', icon: <CalendarArrowDown size={18} />, onSelect: () => act(setDue(task, setDay(dateOf(task), today)), 'Moved to today') },
             {
               label: 'Pick a date', setsDate: true,
               icon: <CalendarSearch size={18} />,
-              onSelect: () => openDatePicker(rowAnchor(task), {
-                kind: 'due', value: task.due, onPick: (due) => act(setDue(task, due), 'Date changed'),
-              }),
+              onSelect: () => openDatePicker(rowAnchor(task), isDeadline(task)
+                ? { kind: 'deadline', value: task.deadline, onPick: (deadline) => act(setDue(task, deadline === null ? null : dueOn(deadline.slice(0, 10), deadline.slice(11) || null)), 'Deadline changed') }
+                : { kind: 'due', value: task.due, onPick: (due) => act(setDue(task, due), 'Date changed') }),
             },
           ],
         }}

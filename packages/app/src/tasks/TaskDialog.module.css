@@ -25,7 +25,7 @@
 .field textarea { width: 100%; height: 100%; overflow: hidden; background: none; color: inherit; outline: none; resize: none; }
 .field:not([data-editing]) textarea { color: transparent; }
 .field:not([data-editing]) textarea::placeholder { color: transparent; }
-.field[data-editing] .shown { visibility: hidden; }
+.field[data-editing] .shown { color: transparent; }
 /* Links in the formatted text lie above the field, so they can be pressed. */
 .shown { pointer-events: none; }
 .shown[data-empty] { color: var(--text-faint); }
@@ -54,6 +54,7 @@
 .empty svg { color: var(--text-faint); }
 
 .switch { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 8px; color: var(--text-2); font-size: 13px; }
+.switch:disabled { opacity: .55; }
 .switch > svg { flex: none; }
 .switch span { flex: 1; }
 .switch i { position: relative; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--text-faint); transition: background .12s; }

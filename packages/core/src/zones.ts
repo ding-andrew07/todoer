@@ -189,6 +189,40 @@ export function pinOldTimes(state: State, timeZone: string): Patch[] {
   return out;
 }
 
+/**
+ * A task has one date, which is either when to do it or a deadline. Where an older version, an import or a Markdown file
+ * gave it both on the same day, it is a deadline, with the time if only the date has one. Two different days are left
+ * alone, as neither can be told from the other. Like pinOldTimes, several devices write the very same patches.
+ */
+export function mergeDeadlines(state: State, timeZone: string): Patch[] {
+  const out: Patch[] = [];
+  for (const task of state.tasks.values()) {
+    const { id, due, deadline, alerts } = task;
+    if (!due || !deadline || due.recurring || task.reminder || task.deleted || task.completedAt !== null) continue;
+    // Those get their zone first.
+    if (WALL.test(due.date) || WALL.test(deadline)) continue;
+    if (toLocal(due.date, timeZone).slice(0, 10) !== toLocal(deadline, timeZone).slice(0, 10)) continue;
+    const fields: Partial<Task> = { due: null };
+    if (deadline.length === 10 && due.date.length > 10) fields.deadline = due.date;
+    if (alerts.some((a) => a.type === 'relative')) fields.alerts = countFromDeadline(alerts);
+    const clocks = Object.keys(fields).map((name) => state.clocks.get(`task:${id}:${name}`));
+    if (clocks.some((clock) => clock === undefined || Number(clock.slice(16, 21)) >= 99_999)) continue;
+    Object.entries(fields).forEach(([name, value], i) =>
+      out.push({ type: 'task', id, fields: { [name]: value }, clock: justAfter(clocks[i]!) }));
+  }
+  return out;
+}
+
+/** Alerts before the date become alerts before the deadline, each once. */
+function countFromDeadline(alerts: readonly Alert[]): Alert[] {
+  const out: Alert[] = [];
+  for (const alert of alerts) {
+    const next: Alert = alert.type === 'relative' ? { ...alert, type: 'deadline' } : alert;
+    if (next.type !== 'deadline' || !out.some((a) => a.type === 'deadline' && a.minutesBefore === next.minutesBefore)) out.push(next);
+  }
+  return out;
+}
+
 // ---------- Repeating ----------
 
 /** nextDue for a local date whose rule may come from another zone: "every day at 8am" goes by the clock there. */

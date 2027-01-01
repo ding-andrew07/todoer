@@ -490,7 +490,7 @@ test.describe('keyboard', () => {
     const row = page.locator('[data-task-id][data-current]');
     await expect(row).toBeFocused();
     const id = await row.getAttribute('data-task-id');
-    for (const key of ['t', 'y', 'v', 'd', 'q', 'Control+k', '?', 'Enter', 'Control+e']) {
+    for (const key of ['t', 'y', 'v', 'q', 'Control+k', '?', 'Enter', 'Control+e']) {
       await page.keyboard.press(key);
       await expect(byId(page, id!).and(page.locator(':focus'))).toHaveCount(0);
       await page.keyboard.press('Escape');

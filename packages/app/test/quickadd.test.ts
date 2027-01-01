@@ -4,7 +4,7 @@ import { applyPatches, ClockSource, emptyState, execute, nextDue, parseDue } fro
 import type { Command, Now, State } from '@todoer/core';
 import {
   addCommand, addLineCommands, choose, clear, cut, deadlineFields, draftOf, dueFields, editCommands, editText, ignore, newDraft,
-  pastedLines, removeAlert, resolve,
+  pastedLines, dateFields, kindFields, removeAlert, resolve, setAsDeadline,
 } from '../src/quickadd/draft.ts';
 import type { Draft } from '../src/quickadd/draft.ts';
 import { placeOptions } from '../src/quickadd/MovePicker.tsx';
@@ -38,13 +38,16 @@ describe('values', () => {
     expect(r).toMatchObject({ title: 'Call mom', priority: 2, due: { date: '2026-03-13' }, place: { projectId: 'work', sectionId: 'calls' } });
   });
 
-  it('a chosen value beats the text and takes its words out', () => {
+  it('a chosen value takes its words out, and a date typed after it counts again', () => {
     const draft = choose(typed('Call mom tomorrow p1 5pm'), 'due', dueOn('2026-03-20'), state, now);
     expect(draft.text).toBe('Call mom p1');
     expect(read(draft)).toMatchObject({ title: 'Call mom', priority: 1, due: { date: '2026-03-20' } });
     const more = editText(draft, 'Call mom p1 friday', 18);
-    expect(read(more)).toMatchObject({ title: 'Call mom friday', due: { date: '2026-03-20' } });
-    expect(read(more).tokens.map((t) => t.kind)).toEqual(['priority']);
+    expect(read(more)).toMatchObject({ title: 'Call mom', due: { date: '2026-03-13' } });
+    // A time alone goes to the day that was picked.
+    expect(read(editText(draft, 'Call mom p1 5pm', 15))).toMatchObject({ title: 'Call mom', due: { date: '2026-03-20T17:00' } });
+    const two = choose(typed('From monday or friday'), 'due', dueOn('2026-03-20'), state, now);
+    expect(read(two)).toMatchObject({ title: 'From monday or', due: { date: '2026-03-20' } });
   });
 
   it('a chosen project can be narrowed down by a typed section only', () => {
@@ -230,6 +233,75 @@ describe('deadlines with a time', () => {
   });
 });
 
+describe('the deadline toggle', () => {
+  const on = (draft: Draft): Draft => setAsDeadline(draft, true, state, now);
+  const off = (draft: Draft): Draft => setAsDeadline(draft, false, state, now);
+
+  it('makes typed dates the deadline, before or after typing', () => {
+    const want = { title: 'Essay', due: null, deadline: '2026-03-13T17:00', asDeadline: true, alerts: [{ type: 'deadline', minutesBefore: 30 }] };
+    expect(read(on(typed('Essay friday 5pm')))).toMatchObject(want);
+    expect(read(editText(on(newDraft({}, state)), 'Essay friday 5pm', 16))).toMatchObject(want);
+    expect(read(off(on(typed('Essay friday 5pm'))))).toMatchObject({
+      title: 'Essay', due: { date: '2026-03-13T17:00' }, deadline: null, asDeadline: false, alerts: [{ type: 'relative', minutesBefore: 30 }],
+    });
+    expect(read(typed('Essay friday 5pm'))).toMatchObject({ due: { date: '2026-03-13T17:00' }, deadline: null });
+  });
+
+  it('takes the day of the list along, and a time alone goes to it', () => {
+    const draft = on(typed('Essay', { due: dueOn('2026-03-20') }));
+    expect(read(draft)).toMatchObject({ due: null, deadline: '2026-03-20' });
+    expect(read(editText(draft, 'Essay 5pm', 9))).toMatchObject({ title: 'Essay', due: null, deadline: '2026-03-20T17:00' });
+    expect(read(off(draft))).toMatchObject({ due: { date: '2026-03-20' }, deadline: null });
+  });
+
+  it('leaves a repeat as text', () => {
+    expect(read(on(typed('Essay every friday')))).toMatchObject({ title: 'Essay every friday', due: null, deadline: null });
+  });
+
+  it('goes on by braces, which have the say over other dates, and off again', () => {
+    const draft = typed('Essay tomorrow {mar 20}', { due: dueOn('2026-03-11') });
+    expect(read(draft)).toMatchObject({ title: 'Essay tomorrow', due: null, deadline: '2026-03-20', asDeadline: true });
+    expect(read(off(typed('Essay {mar 20}')))).toMatchObject({ title: 'Essay', due: { date: '2026-03-20' }, deadline: null, asDeadline: false });
+  });
+
+  it('typed alerts count from the deadline and can be removed', () => {
+    const draft = on(typed('Essay friday 5pm !1 hour before'));
+    expect(read(draft).alerts).toEqual([{ type: 'deadline', minutesBefore: 60 }]);
+    expect(read(removeAlert(draft, { type: 'deadline', minutesBefore: 60 }, state, now)).alerts).toEqual([]);
+  });
+
+  it('works on a task that is there, and only says what changed', () => {
+    const s = run(state,
+      { type: 'task.add', id: 'dl', title: 'Hand in by friday', projectId: 'work', deadline: '2026-03-20' },
+      { type: 'task.add', id: 'rep', title: 'Rent', projectId: 'work', due: parseDue('every friday', now)! });
+    const first = draftOf(s.tasks.get('dl')!, s, now);
+    const fields = (draft: Draft): unknown => editCommands(draft, first, 'dl', s, now, newId);
+    expect(fields(first)).toEqual([]);
+    expect(fields(editText(first, 'Hand in by friday 5pm', 21))).toMatchObject([{ fields: { deadline: '2026-03-20T17:00', alerts: [{ type: 'deadline', minutesBefore: 30 }] } }]);
+    expect(fields(setAsDeadline(first, false, s, now))).toMatchObject([{ fields: { due: { date: '2026-03-20' }, deadline: null } }]);
+    expect(resolve(draftOf(s.tasks.get('rep')!, s, now), s, now)).toMatchObject({ asDeadline: false, due: { recurring: true } });
+  });
+
+  it('only some kinds of words when asked', () => {
+    expect(resolve(typed('Call p1 #Work 5pm !fri 9am'), state, now, ['due', 'deadline']))
+      .toMatchObject({ title: 'Call p1 #Work !fri 9am', priority: 4, due: { date: '2026-03-11T17:00' } });
+  });
+
+  it('kindFields and dateFields keep the time and the alerts', () => {
+    const alerts = [{ id: 'a', type: 'relative' as const, minutesBefore: 30 }, { id: 'b', type: 'deadline' as const, minutesBefore: 30 }];
+    const timed = { due: dueOn('2026-03-20', '09:00'), deadline: null, alerts };
+    expect(kindFields(timed, true)).toEqual({ due: null, deadline: '2026-03-20T09:00', alerts: [{ id: 'a', type: 'deadline', minutesBefore: 30 }] });
+    const deadline = { due: null, deadline: '2026-03-20T09:00', alerts: [alerts[1]!] };
+    expect(kindFields(deadline, false)).toEqual({ due: dueOn('2026-03-20', '09:00'), deadline: null, alerts: [{ id: 'b', type: 'relative', minutesBefore: 30 }] });
+    expect(kindFields(deadline, true)).toBeNull();
+    expect(kindFields({ due: null, deadline: null, alerts: [] }, true)).toBeNull();
+    expect(kindFields({ due: parseDue('every day', now), deadline: null, alerts: [] }, true)).toBeNull();
+    expect(dateFields(deadline, dueOn('2026-03-21', '09:00'), newId)).toEqual({ deadline: '2026-03-21T09:00' });
+    expect(dateFields(deadline, null, newId)).toEqual({ deadline: null, alerts: [] });
+    expect(dateFields(deadline, parseDue('every day at 9am', now), newId)).toMatchObject({ due: { recurring: true }, deadline: null });
+  });
+});
+
 describe('alerts before the deadline', () => {
   const alert = (minutesBefore: number) => ({ id: `d${minutesBefore}`, type: 'deadline' as const, minutesBefore });
 
@@ -244,9 +316,9 @@ describe('alerts before the deadline', () => {
 
   it('only whole days count back from a deadline without a time', () => {
     const alerts = [alert(30), alert(1440), alert(0), { id: 'r', type: 'relative' as const, minutesBefore: 30 }];
-    expect(deadlineFields({ alerts }, '2026-03-20T17:00')).toEqual({ deadline: '2026-03-20T17:00' });
-    expect(deadlineFields({ alerts }, '2026-03-20')).toEqual({ deadline: '2026-03-20', alerts: alerts.slice(1) });
-    expect(deadlineFields({ alerts }, null)).toEqual({ deadline: null, alerts: [alerts[3]] });
+    expect(deadlineFields({ deadline: null, alerts }, '2026-03-20T17:00', newId)).toEqual({ deadline: '2026-03-20T17:00' });
+    expect(deadlineFields({ deadline: null, alerts }, '2026-03-20', newId)).toEqual({ deadline: '2026-03-20', alerts: alerts.slice(1) });
+    expect(deadlineFields({ deadline: null, alerts }, null, newId)).toEqual({ deadline: null, alerts: [alerts[3]] });
   });
 
   it('stay when the task loses its date', () => {

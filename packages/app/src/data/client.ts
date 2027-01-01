@@ -1,5 +1,5 @@
 import {
-  applyPatches, clearReminderDates, ClockSource, emptyState, execute, inboxId, localizer, movedAway, nowIn, pinOldTimes, pinPatches, undoPatches,
+  applyPatches, clearReminderDates, ClockSource, emptyState, execute, inboxId, localizer, mergeDeadlines, movedAway, nowIn, pinOldTimes, pinPatches, undoPatches,
 } from '@todoer/core';
 import type { Command, Ctx, Patch, State } from '@todoer/core';
 import { compact, MemoryStorage, newId } from './storage.ts';
@@ -357,7 +357,10 @@ export class Client {
     this.active = null;
     this.setStatus({ syncing: false, problem });
     if (problem === null && !this.stopped) {
-      const mended = [...movedAway(this.state, this.clock), ...clearReminderDates(this.state, this.clock), ...pinOldTimes(this.state, this.zone)];
+      const mended = [
+        ...movedAway(this.state, this.clock), ...clearReminderDates(this.state, this.clock), ...pinOldTimes(this.state, this.zone),
+        ...mergeDeadlines(this.state, this.zone),
+      ];
       if (mended.length > 0) this.commit(applyPatches(this.state, mended), mended);
       this.settleInbox();
     }

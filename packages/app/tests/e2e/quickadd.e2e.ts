@@ -22,18 +22,17 @@ async function clickMark(page: Page, mark: Locator): Promise<void> {
 
 test('recognizes everything while typing and saves it', async ({ page, open, server }) => {
   const box = await quickAdd(page, open);
-  await page.keyboard.type('Send offer tomorrow p2 5pm !1 hour before {mar 20}');
-  await expect(marks(box)).toHaveText(['tomorrow', 'p2', '5pm', '!1 hour before', '{mar 20}']);
+  await page.keyboard.type('Send offer tomorrow p2 5pm !1 hour before');
+  await expect(marks(box)).toHaveText(['tomorrow', 'p2', '5pm', '!1 hour before']);
   await expect(box.getByRole('button', { name: 'Date: Tomorrow 5:00 PM' })).toBeVisible();
   await expect(box.getByRole('button', { name: 'Priority: P2' })).toBeVisible();
   await expect(box.getByRole('button', { name: 'Alert: 1 hour before' })).toBeVisible();
-  await expect(box.getByRole('button', { name: 'Deadline: Mar 20' })).toBeVisible();
   await box.getByRole('textbox', { name: 'Description' }).fill('Line one\nLine two');
   await page.keyboard.press('Control+Enter');
   await expect(box).toHaveCount(0);
   await expect(page.getByText('Task added to Uncategorized')).toBeVisible();
   await expect.poll(() => saved(server, 'Send offer')).toMatchObject({
-    description: 'Line one\nLine two', priority: 2, due: { date: '2026-03-12T17:00' }, deadline: '2026-03-20', projectId: 'inbox',
+    description: 'Line one\nLine two', priority: 2, due: { date: '2026-03-12T17:00' }, deadline: null, projectId: 'inbox',
     alerts: [{ type: 'relative', minutesBefore: 60, id: expect.stringMatching(/.+/) }],
   });
 });
@@ -121,6 +120,38 @@ test('a pasted list becomes several tasks, in one step for Undo', async ({ page,
   await expect(toast).toContainText('3 tasks added');
   await toast.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => added().length).toBe(0);
+});
+
+test('the toggle makes typed dates the deadline', async ({ page, open, server }) => {
+  const box = await quickAdd(page, open);
+  const toggle = box.getByRole('switch', { name: 'Deadline' });
+  await page.keyboard.type('Hand in essay tomorrow');
+  await expect(toggle).not.toBeChecked();
+  await expect(box.getByRole('button', { name: 'Date: Tomorrow' })).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect(titleOf(box)).toBeFocused();
+  await page.keyboard.type(' 5pm');
+  await expect(box.getByRole('button', { name: 'Deadline: Tomorrow 5:00 PM' })).toBeVisible();
+  await expect(box.getByRole('button', { name: 'Alert: 30 min before deadline' })).toBeVisible();
+  await expect(box.getByRole('button', { name: /^Date/ })).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => saved(server, 'Hand in essay')).toMatchObject({ due: null, deadline: '2026-03-12T17:00', alerts: [{ type: 'deadline', minutesBefore: 30 }] });
+  // The next task is a normal one again, and a repeating one cannot be a deadline.
+  await page.keyboard.press('q');
+  await expect(toggle).not.toBeChecked();
+  await page.keyboard.type('Water plants every day');
+  await expect(toggle).toBeDisabled();
+});
+
+test('a time typed after picking a day goes to that day', async ({ page, open, server }) => {
+  const box = await quickAdd(page, open);
+  await box.getByRole('button', { name: 'Date', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Date' }).getByRole('button', { name: /^Tomorrow/ }).click();
+  await page.keyboard.type('Call Ana 3pm');
+  await expect(marks(box)).toHaveText(['3pm']);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => saved(server, 'Call Ana')?.due?.date).toBe('2026-03-12T15:00');
 });
 
 test('an alert before the deadline, by the picker and typed', async ({ page, open, server }) => {
@@ -211,7 +242,7 @@ test.describe('projects with the same name', () => {
   });
 });
 
-test('chips: a picked value wins over the text, and x removes it', async ({ page, open, server }) => {
+test('chips: a picked value replaces the words, later words count again, and x removes it', async ({ page, open, server }) => {
   const box = await quickAdd(page, open);
   await page.keyboard.type('Call Ben tomorrow p1');
   await box.getByRole('button', { name: 'Date: Tomorrow' }).click();
@@ -220,6 +251,9 @@ test('chips: a picked value wins over the text, and x removes it', async ({ page
   await expect(titleOf(box)).toBeFocused();
   await expect(box.getByRole('button', { name: 'Date: Monday' })).toBeVisible();
   await page.keyboard.type(' friday');
+  await expect(marks(box)).toHaveText(['p1', 'friday']);
+  await expect(box.getByRole('button', { name: 'Date: Friday' })).toBeVisible();
+  await clickMark(page, marks(box).nth(1));
   await expect(marks(box)).toHaveText(['p1']);
 
   await box.getByRole('button', { name: 'Priority: P1' }).click();
@@ -336,8 +370,8 @@ test('date picker: typing, month grid by keyboard, time, repeat, no date', async
 test('deadline picker takes days and times but no repeats, and marks busy days', async ({ page, open, server }) => {
   const box = await quickAdd(page, open);
   await page.keyboard.type('Tax form');
-  await box.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Deadline' }).click();
+  await box.getByRole('switch', { name: 'Deadline' }).click();
+  await box.getByRole('button', { name: 'Date', exact: true }).click();
   const picker = page.getByRole('dialog', { name: 'Deadline' });
   await expect(picker.getByRole('button', { name: /March 17 2026, has tasks/ })).toBeVisible();
   await expect(picker.getByRole('button', { name: 'Repeat' })).toHaveCount(0);
@@ -366,7 +400,7 @@ test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, seed: emptySeed() });
   test('fits the screen as a sheet', async ({ page, open }) => {
     const box = await quickAdd(page, open);
-    await page.keyboard.type('Call tomorrow 5pm p1 {friday}');
+    await page.keyboard.type('Call tomorrow 5pm p1 !1 hour before');
     const size = await box.evaluate((e) => ({ over: e.scrollWidth - e.clientWidth, bottom: e.getBoundingClientRect().bottom }));
     expect(size.over).toBeLessThanOrEqual(0);
     expect(Math.round(size.bottom)).toBe(780);

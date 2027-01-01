@@ -176,7 +176,7 @@ describe('Home', () => {
     expect(names(view.reminders)).toBe('keepUndated keepOverdue keepToday keepFuture');
   });
 
-  it('has a task without a date in Missed once the day of its deadline is over', () => {
+  it('has a deadline in Due today on its day, and in Missed once that is over', () => {
     const s = build({ tasks: {
       overdue: { due: due('2026-12-20') }, passed: { deadline: '2026-12-18' }, passedTime: { deadline: '2026-12-24T09:00' },
       todayStill: { deadline: '2026-12-25T07:00' }, planned: { deadline: '2026-12-18', due: due('2026-12-28') },
@@ -184,8 +184,8 @@ describe('Home', () => {
     } });
     const view = homeView(s, now);
     expect(names(view.missed)).toBe('passed overdue passedTime');
-    expect(names(view.today)).toBe('both');
-    expect(homeCount(s, now)).toBe(4);
+    expect(names(view.today)).toBe('todayStill both');
+    expect(homeCount(s, now)).toBe(5);
     // Every open task with a deadline is somewhere on Home, or planned for another day.
     expect(names(nextDeadlines(s, now))).toBe('todayStill ahead');
   });

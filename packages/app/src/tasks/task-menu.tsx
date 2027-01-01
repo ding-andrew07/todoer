@@ -8,7 +8,7 @@ import type { Task } from '@todoer/core';
 import { readNow } from '../data/index.ts';
 import { isReminder, REMINDERS } from '../features.ts';
 import { logContact } from '../people/ContactForm.tsx';
-import { priorityItems } from '../quickadd/index.ts';
+import { dateOf, isDeadline, priorityItems } from '../quickadd/index.ts';
 import { openQuickAdd } from '../shell/dialogs.ts';
 import { keysFor } from '../shell/shortcut-catalog.ts';
 import { openContextMenu, openMenu, plainText } from '../ui/index.ts';
@@ -17,6 +17,7 @@ import { getSelection, toggleSelected } from './lists.ts';
 import type { ListHandle } from './lists.ts';
 import {
   arePeople, completeChosen, copyLinks, deleteTasks, duplicateTasks, live, moveToDay, pickAlerts, pickDeadline, pickDue, pickPlace, setDue, setPriority, setReminder,
+  toggleDeadline,
 } from './task-actions.ts';
 import { nextWeek } from './task-dates.ts';
 
@@ -46,7 +47,7 @@ interface TaskMenuOptions {
 export function taskMenu(tasks: readonly Task[], { anchor, list, onEdit }: TaskMenuOptions): MenuEntry[] {
   const only = tasks.length === 1 ? tasks[0]! : null;
   const today = readNow().date;
-  const allOn = (day: string): boolean => tasks.every((t) => t.due?.date.slice(0, 10) === day);
+  const allOn = (day: string): boolean => tasks.every((t) => dateOf(t)?.date.slice(0, 10) === day);
   const day = (label: string, icon: ReactNode, date: string): MenuRow['items'][number] =>
     ({ label, icon, checked: allOn(date), onSelect: () => moveToDay(tasks, date) });
   const kept = tasks.every(isReminder);
@@ -71,12 +72,12 @@ export function taskMenu(tasks: readonly Task[], { anchor, list, onEdit }: TaskM
       { kind: 'divider' as const },
     ] : []),
     // What people have no use for shows only when it was set before.
-    ...(kept || (people && !tasks.some((t) => t.due)) ? [] : [{
+    ...(kept || (people && !tasks.some(dateOf)) ? [] : [{
       kind: 'row' as const, label: 'Date', items: [
         day('Today', <CalendarDays size={18} color="var(--date-today)" />, today),
         day('Tomorrow', <Sun size={18} color="var(--date-tomorrow)" />, addDays(today, 1)),
         day('Next week', <CalendarArrowUp size={18} color="var(--date-week)" />, nextWeek(today)),
-        ...(tasks.some((t) => t.due !== null)
+        ...(tasks.some((t) => dateOf(t) !== null)
           ? [{ label: 'No date', icon: <CalendarX size={18} />, shortcut: keysFor('task.noDate'), onSelect: () => setDue(tasks, null) }] : []),
         { label: 'More dates', icon: <Ellipsis size={18} />, shortcut: keysFor('task.date'), onSelect: () => pickDue(anchor, tasks) },
       ],
@@ -84,7 +85,9 @@ export function taskMenu(tasks: readonly Task[], { anchor, list, onEdit }: TaskM
     { kind: 'row', label: 'Priority', items: priorities(tasks) },
     { kind: 'divider' },
     ...(people && !tasks.some((t) => t.deadline) ? []
-      : [{ label: 'Deadline', icon: <Target size={16} />, shortcut: keysFor('task.deadline'), onSelect: () => pickDeadline(anchor, tasks) }]),
+      : [kept ? { label: 'Deadline', icon: <Target size={16} />, onSelect: () => pickDeadline(anchor, tasks) } : {
+        label: 'Deadline', icon: <Target size={16} />, shortcut: keysFor('task.deadline'), checked: tasks.every(isDeadline), onSelect: () => toggleDeadline(anchor, tasks),
+      }]),
     ...(only && !(people && only.alerts.length === 0) ? [{ label: 'Alerts', icon: <AlarmClock size={16} />, onSelect: () => pickAlerts(anchor, only) }] : []),
     ...(!REMINDERS || (people && !tasks.some(isReminder)) ? []
       : [{ label: 'Keep as reminder', icon: <Pin size={16} />, checked: kept, onSelect: () => setReminder(tasks, !kept) }]),

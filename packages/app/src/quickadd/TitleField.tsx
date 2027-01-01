@@ -46,16 +46,6 @@ export function TitleField(props: Props): ReactNode {
     if (focus) element.focus();
   }, [field, focus]);
 
-  const tokenAt = (event: MouseEvent<HTMLElement>): QuickAddToken | undefined => {
-    const marks = event.currentTarget.parentElement!.querySelectorAll<HTMLElement>('[data-token]');
-    for (const mark of marks) {
-      const hit = [...mark.getClientRects()].some((r) =>
-        event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom);
-      if (hit) return tokens[Number(mark.dataset.token)];
-    }
-    return undefined;
-  };
-
   const report = (element: HTMLTextAreaElement): void =>
     onCaret(element.selectionStart === element.selectionEnd ? element.selectionStart : null);
 
@@ -126,16 +116,32 @@ export function TitleField(props: Props): ReactNode {
         onPaste={onPaste}
         onClick={(event) => {
           const { selectionStart, selectionEnd } = event.currentTarget;
-          const token = selectionStart === selectionEnd ? tokenAt(event) : undefined;
+          const token = selectionStart === selectionEnd ? tokenAt(event, tokens) : undefined;
           if (token) onToken(token);
         }}
         onMouseMove={(event) => {
-          event.currentTarget.style.cursor = event.buttons === 0 && tokenAt(event) ? 'pointer' : '';
+          event.currentTarget.style.cursor = event.buttons === 0 && tokenAt(event, tokens) ? 'pointer' : '';
         }}
       />
     </div>
   );
 }
+
+/** The recognized words under the mouse, in a field that lies over a copy with marks. */
+export function tokenAt(event: MouseEvent<HTMLElement>, tokens: readonly QuickAddToken[]): QuickAddToken | undefined {
+  const marks = event.currentTarget.parentElement!.querySelectorAll<HTMLElement>('[data-token]');
+  for (const mark of marks) {
+    const hit = [...mark.getClientRects()].some((r) =>
+      event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom);
+    if (hit) return tokens[Number(mark.dataset.token)];
+  }
+  return undefined;
+}
+
+/** Text with its recognized words marked. */
+export const Marked = ({ text, tokens }: { text: string; tokens: readonly QuickAddToken[] }): ReactNode =>
+  pieces(text, tokens, null).map((piece, i) => (piece.kind === 'text' && piece.token !== null
+    ? <mark key={i} data-token={piece.token} className={css.mark}>{piece.text}</mark> : piece.kind === 'text' && piece.text));
 
 /**
  * For a field with `defaultValue=""`. React's own `value` rewrites the content of a textarea on every

@@ -23,15 +23,16 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 - [x] The subtask count is a button that slides the subtasks open and shut, in lists and in board cards, which show their subtasks (Todoer's own choice). On Home and in the Calendar list they are shut at first
 - [x] A button next to the name of each section, in lists, on boards and for the groups on Home, collapses or expands all its subtasks (Todoer's own choice)
 - [x] Subtasks indented and collapsible; completing a parent completes its subtasks
-- [x] Right-click menu: add above/below, edit, date row (today, tomorrow, next week, more), priority row, deadline, alerts, move to, duplicate, copy link, delete
+- [x] Right-click menu: add above/below, edit, date row (today, tomorrow, next week, more), priority row, Deadline on or off, alerts, move to, duplicate, copy link, delete
 - [x] Ctrl+click or X selects several; bottom toolbar offers date, move, priority, complete, delete
 
 ## Task details (dialog)
 - [x] Header with project path, previous/next, more, close
-- [x] Left: checkbox, title, description, subtasks, add subtask. Right: project, date, deadline, priority, alerts
+- [x] Left: checkbox, title, description, subtasks, add subtask. Right: project, date, Deadline toggle, priority, alerts. Dates and times typed into the title set the date
 
 ## Quick Add (Q) and inline editor
-- [x] Highlights recognized text as you type: dates, p1-p4 or !!1-!!4 (the latter also in the title of an open task), #Project, /Section, !alert, {deadline} (a day, with or without a time)
+- [x] Highlights recognized text as you type: dates, p1-p4 or !!1-!!4 (the latter also in the title of an open task), #Project, /Section, !alert, {deadline} (a day, with or without a time). The latest date counts, and a time alone goes to the day already set
+- [x] A task has one date. The Deadline toggle, off for new tasks, makes it a deadline; typed dates then set that. Repeating tasks cannot be deadlines
 - [x] Chips for project, date, priority, alert, each removable; clicking a highlight un-recognizes it
 - [x] Timed tasks get a default alert 30 minutes before
 - [x] Several pasted lines can become a task each, in one step for Undo (Todoer asks; "As one task" joins them as before). List marks are left out, words such as dates count per line, and the chips apply to all
@@ -41,7 +42,8 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 
 ## Home (replaces Today)
 - [x] Due today, by priority, showing project at the right. Drag to reorder within the same priority, in Missed too; this order belongs to Home and leaves the projects alone. Tasks not arranged yet come after those that are, in project order (Missed: oldest first)
-- [x] Missed: overdue tasks, and tasks without a date whose deadline has passed; actions Move to today, Pick a date; whole-group versions too
+- [x] Due today: also deadlines of today
+- [x] Missed: overdue tasks and passed deadlines; actions Move to today, Pick a date; whole-group versions too
 - [x] Upcoming: the next 5 tasks by deadline, closest first; a menu shows 10, 20, 50 or all instead, remembered per device. Tasks can also be in another group. They cannot be completed from here, only from the other groups, Calendar, their project or the task dialog; a dot in the priority color stands in for the checkbox
 - [x] Time to reach out: a line with the people whose keep-in-touch time has passed, those waiting longest first. Only there when there are any; can be turned off per device (Todoer's own)
 - [ ] Reminders, built but turned off since 2026-12-27 (`REMINDERS` in `packages/app/src/features.ts`), with Keep as reminder in the menu, the task dialog, Quick Add and Missed: tasks flagged as reminders; stay until done; no date (turning a task into one removes it), but deadlines, which show in Calendar; drag to reorder
@@ -94,7 +96,7 @@ Labels, filters, comments, durations, sharing, AI, templates, extensions, locati
 - [x] Private server in the cloud behind HTTPS
 
 ## Shortcuts
-Q add · A/Shift+A add at bottom/top · Enter open · E complete · Ctrl+E edit · T date · Shift+T no date · D deadline · Shift+D no deadline · Y priority · 1-4 in the priority menu · V move · X select · Ctrl+A all · J/K or arrows focus · Ctrl+] / Ctrl+[ indent · Shift+E collapse · Shift+Delete delete · S add section · Alt+P add project · Shift+V layout · M sidebar · G then H/I/U/P go to Home/Inbox/Calendar/project · Ctrl+K search · ? shortcuts · Z undo · Esc dismiss · Shift+Left/Right previous/next period
+Q add · A/Shift+A add at bottom/top · Enter open · E complete · Ctrl+E edit · T date · Shift+T no date · D deadline on or off · Y priority · 1-4 in the priority menu · V move · X select · Ctrl+A all · J/K or arrows focus · Ctrl+] / Ctrl+[ indent · Shift+E collapse · Shift+Delete delete · S add section · Alt+P add project · Shift+V layout · M sidebar · G then H/I/U/P go to Home/Inbox/Calendar/project · Ctrl+K search · ? shortcuts · Z undo · Esc dismiss · Shift+Left/Right previous/next period
 
 ## Dates
 Ground truth: `tests/fixtures/todoist-dates.json` (168 phrases) and `tests/fixtures/todoist-completions.json`.

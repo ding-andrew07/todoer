@@ -52,7 +52,9 @@ export function AlertsPicker({ value, due, deadline, onChange, onClose }: Alerts
   // The same words as after "!" in Quick Add.
   const written = `!${text.trim()}`;
   const read = parseQuickAdd(written, { now, projects: [], sections: [] });
-  const typed = read.tokens.length === 1 && read.tokens[0]!.end === written.length ? read.alerts[0] ?? null : null;
+  const whole = read.tokens.length === 1 && read.tokens[0]!.end === written.length ? read.alerts[0] ?? null : null;
+  // "1 hour before" counts from the deadline when that is the date of the task.
+  const typed: AlertDraft | null = whole?.type === 'relative' && !due && deadline !== null ? { ...whole, type: 'deadline' } : whole;
   const usable = typed && (typed.type === 'absolute' || (typed.type === 'deadline' ? deadline !== null : timed)) ? typed : null;
   const add = (): void => {
     if (!usable) return;
@@ -64,7 +66,7 @@ export function AlertsPicker({ value, due, deadline, onChange, onClose }: Alerts
     <div>
       <input
         data-autofocus="" className={css.field} aria-label="Type an alert" autoComplete="off" maxLength={DATE_TEXT_LIMIT} value={text}
-        placeholder={timed ? '45 min before, or fri 9am' : 'Day and time, such as fri 9am'}
+        placeholder={timed || (!due && deadline !== null && deadline.length > 10) ? '45 min before, or fri 9am' : 'Day and time, such as fri 9am'}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;

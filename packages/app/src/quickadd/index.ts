@@ -1,7 +1,7 @@
 /** Quick Add and the pickers for other screens. */
 export { AlertsPicker } from './AlertsPicker.tsx';
 export { DatePicker } from './DatePicker.tsx';
-export { deadlineFields, dueFields } from './draft.ts';
+export { dateFields, dateOf, deadlineFields, dueFields, isDeadline, kindFields } from './draft.ts';
 export { MovePicker } from './MovePicker.tsx';
 export type { MovePlace } from './MovePicker.tsx';
 export { openAlertsPicker, openMovePicker, openPriorityPicker, PriorityFlag, priorityItems } from './pickers.tsx';

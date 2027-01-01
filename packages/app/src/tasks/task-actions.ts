@@ -4,7 +4,9 @@ import type { Command, Due, Id, ISODate, Priority, Task } from '@todoer/core';
 import { client, newId, readNow } from '../data/index.ts';
 import { isReminder } from '../features.ts';
 import { act, adjust } from '../shell/actions.ts';
-import { applyPicked, deadlineFields, deadlineOn, dueFields, openAlertsPicker, openMovePicker, setDay } from '../quickadd/index.ts';
+import {
+  applyPicked, dateFields, dateOf, deadlineFields, deadlineOn, isDeadline, kindFields, openAlertsPicker, openMovePicker, setDay,
+} from '../quickadd/index.ts';
 import type { MovePlace } from '../quickadd/index.ts';
 import { openDatePicker } from '../shell/dialogs.ts';
 import { closeTask, getLocation, taskLink } from '../shell/router.ts';
@@ -58,6 +60,7 @@ export function deleteTasks(tasks: readonly Task[]): void {
   if (open?.deleted) closeTask({ name: 'project', id: open.projectId });
 }
 
+/** Another date. A deadline stays one: only its toggle changes that. */
 export function setDue(tasks: readonly Task[], due: Due | null): void {
   const today = readNow().date;
   changeDue(tasks, () => due, due ? `Date set to ${dueText(due, today)}` : 'Date removed');
@@ -65,7 +68,7 @@ export function setDue(tasks: readonly Task[], due: Due | null): void {
 
 /** A date picked for several tasks: what was not picked, such as their own times, stays. */
 function setPicked(tasks: readonly Task[], due: Due | null): void {
-  changeDue(tasks, (task) => applyPicked(task.due, due), due ? `Date set to ${dueText(due, readNow().date)}` : 'Date removed');
+  changeDue(tasks, (task) => applyPicked(dateOf(task), due), due ? `Date set to ${dueText(due, readNow().date)}` : 'Date removed');
 }
 
 export const sayUndated = (): void =>
@@ -74,19 +77,36 @@ export const sayUndated = (): void =>
 /** Another day; times and repeat rules stay. */
 export function moveToDay(tasks: readonly Task[], date: ISODate): void {
   const text = dueText({ date, string: date, recurring: false }, readNow().date);
-  changeDue(tasks, (task) => setDay(task.due, date), `Date set to ${text}`);
+  changeDue(tasks, (task) => setDay(dateOf(task), date), `Date set to ${text}`);
 }
 
 function changeDue(chosen: readonly Task[], dueOf: (task: Task) => Due | null, message: string): void {
   const tasks = chosen.filter((t) => !isReminder(t));
   if (tasks.length === 0) return sayUndated();
-  act(batch(tasks.map((t) => ({ type: 'task.update', id: t.id, fields: dueFields(t, dueOf(t), newId) }))), message);
+  act(batch(tasks.map((t) => ({ type: 'task.update', id: t.id, fields: dateFields(t, dueOf(t), newId) }))), message);
+}
+
+/** The Deadline toggle: on for all unless all are deadlines already. Without a date yet, it asks for one. */
+export function toggleDeadline(anchor: Anchor, tasks: readonly Task[]): void {
+  const on = !tasks.every(isDeadline);
+  const able = tasks.filter((t) => !t.due?.recurring);
+  if (able.length === 0) {
+    showToast({ message: 'A repeating task cannot be a deadline', key: 'deadline', duration: 4000 });
+    return;
+  }
+  if (able.every((t) => dateOf(t) === null)) return pickDeadline(anchor, able);
+  const commands = able.flatMap((t): Command[] => {
+    const fields = kindFields(t, on);
+    return fields ? [{ type: 'task.update', id: t.id, fields }] : [];
+  });
+  const many = commands.length > 1;
+  act(batch(commands), on ? (many ? `${commands.length} tasks are deadlines now` : 'The date is a deadline now') : many ? 'The dates are no deadlines any more' : 'The date is no deadline any more');
 }
 
 /** A day picked for several tasks leaves each its own time. */
 export function setDeadline(tasks: readonly Task[], deadline: Task['deadline']): void {
   const of = (t: Task): Task['deadline'] => (tasks.length > 1 && deadline?.length === 10 ? deadlineOn(t.deadline, deadline) : deadline);
-  act(batch(tasks.map((t) => ({ type: 'task.update', id: t.id, fields: deadlineFields(t, of(t)) }))), deadline ? 'Deadline set' : 'Deadline removed');
+  act(batch(tasks.map((t) => ({ type: 'task.update', id: t.id, fields: deadlineFields(t, of(t), newId) }))), deadline ? 'Deadline set' : 'Deadline removed');
 }
 
 export function setPriority(tasks: readonly Task[], priority: Priority): void {
@@ -150,6 +170,8 @@ const idsOf = (tasks: readonly Task[]): Id[] => tasks.map((t) => t.id);
 export function pickDue(anchor: Anchor, chosen: readonly Task[], around = directly): void {
   const tasks = chosen.filter((t) => !isReminder(t));
   if (tasks.length === 0) return sayUndated();
+  // The same for a deadline, which cannot repeat.
+  if (tasks.length === 1 && isDeadline(tasks[0]!)) return pickDeadline(anchor, tasks, around);
   const ids = idsOf(tasks);
   openDatePicker(anchor, {
     kind: 'due', value: tasks.length === 1 ? tasks[0]!.due : null,
@@ -157,10 +179,11 @@ export function pickDue(anchor: Anchor, chosen: readonly Task[], around = direct
   });
 }
 
-export function pickDeadline(anchor: Anchor, tasks: readonly Task[]): void {
+export function pickDeadline(anchor: Anchor, tasks: readonly Task[], around = directly): void {
   const ids = idsOf(tasks);
   openDatePicker(anchor, {
-    kind: 'deadline', value: tasks.length === 1 ? tasks[0]!.deadline : null, onPick: (deadline) => setDeadline(live(ids), deadline),
+    kind: 'deadline', value: tasks.length === 1 ? tasks[0]!.deadline : null,
+    onPick: (deadline) => around(() => setDeadline(live(ids), deadline)),
   });
 }
 
