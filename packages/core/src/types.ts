@@ -3,7 +3,10 @@
 export type Id = string;
 /** Local calendar date, YYYY-MM-DD. */
 export type ISODate = string;
-/** Local wall-clock date-time without zone, YYYY-MM-DDTHH:mm. */
+/**
+ * Local wall-clock date-time without zone, YYYY-MM-DDTHH:mm. Stored and synced as a moment in UTC instead,
+ * YYYY-MM-DDTHH:mmZ: see zones.ts.
+ */
 export type ISODateTime = string;
 export type Priority = 1 | 2 | 3 | 4; // 1 is the highest, as shown in the UI
 
@@ -13,6 +16,8 @@ export interface Due {
   /** Canonical text the rule is re-read from, e.g. "every friday at 3pm". */
   string: string;
   recurring: boolean;
+  /** Where the times in a repeating rule are meant, as an IANA name. In local data only when that is another zone. */
+  zone?: string;
 }
 
 export type Alert =

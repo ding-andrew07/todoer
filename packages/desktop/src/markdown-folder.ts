@@ -7,7 +7,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, watch } from 'node:fs';
 import type { FSWatcher } from 'node:fs';
 import { join } from 'node:path';
-import { applyPatches, compareOrder, execute, locate, parseProject, planFolder, renderPeople, renderProject } from '@todoer/core';
+import {
+  applyPatches, compareOrder, execute, localizer, locate, parseProject, pinPatches, planFolder, renderPeople, renderProject,
+} from '@todoer/core';
 import type { Command, FileError, Id, LineError, Now, Patch, State, Task } from '@todoer/core';
 import { errorCode, isTempName, writeAtomic } from './atomic.ts';
 import { fitsName, freeName, nameKey, safeName } from './file-names.ts';
@@ -132,6 +134,8 @@ function decode(bytes: Buffer): string | null {
   }
 }
 
+const systemZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 function localNow(ms: number): Now {
   const at = new Date(ms);
   const pad = (n: number, width = 2): string => String(n).padStart(width, '0');
@@ -183,6 +187,7 @@ class Folder implements MarkdownFolder {
   private saved: Saved;
   private savedText = '';
   private readonly replica: Replica;
+  private readonly localize = localizer();
 
   private timer: ReturnType<typeof setTimeout> | undefined;
   private timerAt = Infinity;
@@ -216,6 +221,11 @@ class Folder implements MarkdownFolder {
     this.replica = new Replica(options.server, this.saved.deviceId, this.nowMs);
     this.unsubscribe = options.server.onChange(() => this.request(WRITE_DELAY_MS));
     this.poll = setInterval(() => this.request(0), options.pollMs ?? POLL_MS);
+  }
+
+  /** The data with times as this computer's clock shows them, which is also how they stand in the files. */
+  private localState(): State {
+    return this.localize(this.replica.state, systemZone());
   }
 
   // ---------- State between runs ----------
@@ -408,7 +418,7 @@ class Folder implements MarkdownFolder {
 
   private scan(): Scan {
     const { disk, busy } = this.readDisk();
-    const { state } = this.replica;
+    const state = this.localState();
     const scan: Scan = { disk, busy, edits: [], strays: [], adopted: [], missing: [] };
     const owned = new Map<string, Id>();
     const edited = new Set<Id>();
@@ -508,6 +518,7 @@ class Folder implements MarkdownFolder {
 
     const ctx = {
       now: localNow(this.nowMs()), nowIso: new Date(this.nowMs()).toISOString(), clock: this.replica.clock, newId,
+      timeZone: systemZone(),
     };
     const restored = this.restorePasted(texts, ctx);
     const input = [
@@ -527,7 +538,7 @@ class Folder implements MarkdownFolder {
 
     // Everything that decides over the files' fate is written down before the changes are sent.
     const result = execute(restored.state, { type: 'batch', commands: plan.commands }, ctx);
-    const patches = [...restored.patches, ...result.patches];
+    const patches = pinPatches([...restored.patches, ...result.patches], ctx.timeZone);
     const errorsOf = (name: string): LineError[] => blocked.get(name) ?? plan.errors.filter((e) => e.file === name);
     const planned = [...texts].filter(([edit]) => edit.own).map(([edit, { base, text }]) => ({
       edit, projectId: edit.projectId, edited: text, errors: errorsOf(edit.file.name),
@@ -589,7 +600,7 @@ class Folder implements MarkdownFolder {
   private restorePasted(
     texts: ReadonlyMap<Edit, { text: string; base: string }>, ctx: Parameters<typeof execute>[2],
   ): { state: State; patches: Patch[] } {
-    let { state } = this.replica;
+    let state = this.localState();
     const patches: Patch[] = [];
     const isOurs = (task: Task | undefined): task is Task => {
       const clock = task?.deleted ? (state.clocks.get(`task:${task.id}:deleted`) ?? '') : '';
@@ -638,7 +649,7 @@ class Folder implements MarkdownFolder {
   // ---------- Data to files ----------
 
   private write({ disk, edits, adopted }: Scan, quiet: boolean): void {
-    const { state } = this.replica;
+    const state = this.localState();
     const { files } = this.saved;
     const render = projectRenderer(state);
     const untouchable = new Set(edits.filter((e) => e.own && files[e.projectId]!.hash !== e.file.hash).map((e) => e.projectId));

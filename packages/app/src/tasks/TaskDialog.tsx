@@ -9,7 +9,7 @@ import { isReminder, REMINDERS } from '../features.ts';
 import { Avatar } from '../people/Avatar.tsx';
 import { PersonFields } from '../people/PersonFields.tsx';
 import { Timeline } from '../people/Timeline.tsx';
-import { alertLabel, dateTone, PriorityFlag } from '../quickadd/index.ts';
+import { alertLabel, dateTone, PriorityFlag, ruleText } from '../quickadd/index.ts';
 import { act } from '../shell/actions.ts';
 import { confirm } from '../shell/dialogs.ts';
 import { navigate, openTask } from '../shell/router.ts';
@@ -272,7 +272,7 @@ function Fields({ task, person, project, icon, section }: { task: Task; person: 
       <Field label="Project" icon={icon} value={section ? `${project} / ${section.name}` : project} onOpen={(at) => pickPlace(at, [task])} />
       {/* What people have no use for shows only when it was set before. */}
       {!isReminder(task) && (!person || due) && <Field
-        label="Date" icon={due?.recurring ? <Repeat size={16} /> : <Calendar size={16} />} value={due && dueText(due, today)} hint={due?.recurring ? due.string : undefined}
+        label="Date" icon={due?.recurring ? <Repeat size={16} /> : <Calendar size={16} />} value={due && dueText(due, today)} hint={due?.recurring ? ruleText(due) : undefined}
         color={due ? `var(--date-${dateTone(due.date, today)})` : undefined}
         onOpen={(at) => pickDue(at, [task])} onClear={() => setDue([task], null)}
       />}

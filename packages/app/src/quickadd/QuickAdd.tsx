@@ -17,7 +17,7 @@ import { forget, getKept, keep } from './kept.ts';
 import { listKeys, optionId, OptionList } from './OptionList.tsx';
 import { openAlertsPicker, openMovePicker, openPriorityPicker, PriorityFlag } from './pickers.tsx';
 import { TitleField, typeText, useFieldValue } from './TitleField.tsx';
-import { alertLabel, dateTone, dayOf, dueOn, timeOf } from './when.ts';
+import { alertLabel, dateTone, dayOf, dueOn, ruleText, timeOf } from './when.ts';
 import css from './QuickAdd.module.css';
 
 export interface QuickAddProps {
@@ -340,7 +340,7 @@ export function QuickAdd({ variant = 'dialog', taskId, keepAs, onClose, ...start
           />
           {!draft.reminder && (!person || task.due) && (
             <Chip
-              name="date" label={task.due ? formatDue(task.due, now) : null} title={task.due?.recurring ? task.due.string : undefined}
+              name="date" label={task.due ? formatDue(task.due, now) : null} title={task.due?.recurring ? ruleText(task.due) : undefined}
               tone={task.due ? `var(--date-${dateTone(task.due.date, now.date)})` : undefined}
               icon={task.due?.recurring ? <Repeat size={16} /> : <Calendar size={16} />} onOpen={pickDate} onRemove={() => remove('due')}
             />

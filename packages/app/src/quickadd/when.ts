@@ -13,6 +13,11 @@ export function dueOn(day: ISODate, time: string | null = null): Due {
     : { date: `${day}T${time}`, string: `${day} ${time}`, recurring: false };
 }
 
+/** "New York time", for a rule made in another time zone. */
+export const zoneText = (zone: string): string => `${zone.split('/').at(-1)!.replaceAll('_', ' ')} time`;
+/** The rule of a repeating task, with the zone its times are in when that is not this one. */
+export const ruleText = (due: Due): string => (due.zone ? `${due.string} (${zoneText(due.zone)})` : due.string);
+
 /** Another day, keeping the time. A repeating task only moves this one occurrence. */
 export function setDay(due: Due | null, day: ISODate): Due {
   const time = due && timeOf(due.date);

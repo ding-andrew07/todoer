@@ -1,9 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { addDays, formatDue, nextDue, parseDue, upcoming } from '@todoer/core';
+import { addDays, formatDue, nextDueIn, parseDue, upcoming } from '@todoer/core';
 import type { Due, ISODate, Task } from '@todoer/core';
 import { Ban, CalendarArrowUp, CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, Circle, Clock, FastForward, Repeat, Sun } from 'lucide-react';
-import { useNow, useSelect } from '../data/index.ts';
+import { deviceZone, useNow, useSelect } from '../data/index.ts';
 import { DATE_TEXT_LIMIT } from '../data/limits.ts';
 import { useSettings } from '../data/settings.ts';
 import { Button, cx, IconButton, openMenu, Popover } from '../ui/index.ts';
@@ -11,6 +11,7 @@ import { listKeys, optionId, OptionList } from './OptionList.tsx';
 import {
   addMonth, dayInWeek, dayOf, dueOn, isTimed, longDay, monthDays, monthLabel, monthOf, readDate, readTime, repeatChoices, setDay, setTime,
   shortDay, timeLabel, timeOf,
+  zoneText,
 } from './when.ts';
 import css from './pickers.module.css';
 
@@ -45,7 +46,7 @@ export function DatePicker(props: DatePickerProps): ReactNode {
   const typed = read && (kind === 'due' || !read.recurring) ? read : null;
 
   const nextWeek = parseDue('next week', now)!.date;
-  const postponed = value && nextDue(value, now);
+  const postponed = value && nextDueIn(value, now, deviceZone());
   const quick = [
     { label: 'Today', icon: <CalendarDays size={18} color="var(--date-today)" />, day: now.date },
     { label: 'Tomorrow', icon: <Sun size={18} color="var(--date-tomorrow)" />, day: addDays(now.date, 1) },
@@ -65,7 +66,7 @@ export function DatePicker(props: DatePickerProps): ReactNode {
     anchor, label: 'Repeat',
     items: [
       ...repeatChoices(value, now).map(({ label, due }) => ({
-        label, checked: value?.recurring === true && value.string === due.string, onSelect: () => pick(due),
+        label, checked: value?.recurring === true && value.string === due.string && !value.zone, onSelect: () => pick(due),
       })),
       {
         label: 'Custom…',
@@ -108,6 +109,7 @@ export function DatePicker(props: DatePickerProps): ReactNode {
           {changed && !typed && (
             <p className={css.note}>{read ? 'A deadline cannot repeat' : `Not a date yet. Try "fri 3pm" or "${kind === 'due' ? 'every month' : 'jan 5'}"`}</p>
           )}
+          {!changed && value?.zone && <p className={css.note}>Repeats by {zoneText(value.zone)}</p>}
         </div>
         <div className={css.group}>
           {quick.map(({ label, icon, day }) => (

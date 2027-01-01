@@ -1,9 +1,9 @@
-import { nextDue } from './dates.ts';
 import type { Now } from './dates.ts';
 import { orderBetween } from './order.ts';
 import type {
   Alert, Clock, ContactKind, Due, Entities, EntityType, Id, ISODate, Patch, Priority, Project, Section, State, Task, ViewOptions,
 } from './types.ts';
+import { nextDueIn, toMoment } from './zones.ts';
 
 // ---------- State and merging ----------
 
@@ -480,6 +480,8 @@ export interface Ctx {
   nowIso: string;
   clock: ClockSource;
   newId: () => Id;
+  /** The zone of `now` and of all times in the state and command. Only needed for rules from other zones. */
+  timeZone?: string;
 }
 
 export interface Result {
@@ -971,9 +973,9 @@ function settleCycle(tx: Transaction, type: 'task' | 'project', item: Nested): v
 function completeTask(tx: Transaction, id: Id): void {
   const task = liveTask(tx, id);
   if (!task || task.completedAt !== null || isPerson(tx.state, task)) return;
-  const { nowIso, now } = tx.ctx;
+  const { nowIso, now, timeZone } = tx.ctx;
   const subtasks = taskTree(tx.state, task).slice(1);
-  const next = task.due?.recurring ? nextDue(task.due, now) : null;
+  const next = task.due?.recurring ? nextDueIn(task.due, now, timeZone ?? task.due.zone ?? '') : null;
 
   if (!next) {
     for (const t of [task, ...subtasks]) {
@@ -995,7 +997,7 @@ function completeTask(tx: Transaction, id: Id): void {
       deleted: false,
     });
   };
-  log(task, nowIso, task.due!.date);
+  log(task, nowIso, timeZone === undefined ? task.due!.date : toMoment(task.due!.date, timeZone));
   tx.set('task', id, { due: next });
   for (const t of subtasks) {
     if (t.completedAt === null) continue;

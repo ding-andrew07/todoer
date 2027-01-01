@@ -1,6 +1,7 @@
-import { applyPatches, clearReminderDates, ClockSource, emptyState, execute, inboxId, movedAway, undoPatches } from '@todoer/core';
+import {
+  applyPatches, clearReminderDates, ClockSource, emptyState, execute, inboxId, localizer, movedAway, nowIn, pinOldTimes, pinPatches, undoPatches,
+} from '@todoer/core';
 import type { Command, Ctx, Patch, State } from '@todoer/core';
-import { readNow } from './clock.ts';
 import { compact, MemoryStorage, newId } from './storage.ts';
 import type { OutboxEntry, Storage } from './storage.ts';
 import { SyncError } from './transport.ts';
@@ -54,9 +55,13 @@ export interface ClientParts {
   /** Runs work while no other tab holds the same name. Only saves duplicate requests; nothing breaks without it. */
   exclusive?: <T>(name: string, work: () => Promise<T>) => Promise<T>;
   nowMs?: () => number;
+  /** This device's time zone, which may change while the app runs. */
+  timeZone?: () => string;
   /** Delay before retry number n (from 0). */
   retryDelay?: (attempt: number) => number;
 }
+
+export const deviceZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const defaultRetryDelay = (attempt: number): number =>
   Math.min(60_000, 1000 * 2 ** attempt) * (0.5 + Math.random() / 2);
@@ -73,7 +78,13 @@ export class Client {
   private readonly nowMs: () => number;
   private readonly retryDelay: (attempt: number) => number;
 
+  private readonly readZone: () => string;
+
+  /** As stored: times are moments. Everyone outside gets them as local times. */
   private state: State = emptyState();
+  private readonly localize = localizer();
+  /** The zone all times on screen are in, and so those in commands. */
+  private zone: string;
   private status: SyncStatus = { ready: false, syncing: false, problem: null, pending: 0, rejected: [], storageFailed: false };
   private clock = new ClockSource('unset', () => 0);
   private deviceId = '';
@@ -102,11 +113,13 @@ export class Client {
     this.channel = parts.channel;
     this.exclusive = parts.exclusive ?? ((_name, work) => work());
     this.nowMs = parts.nowMs ?? Date.now;
+    this.readZone = parts.timeZone ?? deviceZone;
+    this.zone = this.readZone();
     this.retryDelay = parts.retryDelay ?? defaultRetryDelay;
   }
 
   // Bound, because React hooks take them as plain functions.
-  readonly getState = (): State => this.state;
+  readonly getState = (): State => this.localize(this.state, this.zone);
   readonly getStatus = (): SyncStatus => this.status;
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -159,11 +172,12 @@ export class Client {
 
   /** Runs a command as one undoable step. Null when it changed nothing. */
   run(command: Command, options: { undoable?: boolean } = {}): Step | null {
-    const { state, patches, undo } = execute(this.state, command, this.ctx());
-    if (patches.length === 0) return null;
-    const step: Step = { id: this.nextStep++, patches, undo };
+    const done = execute(this.getState(), command, this.ctx());
+    if (done.patches.length === 0) return null;
+    const patches = pinPatches(done.patches, this.zone);
+    const step: Step = { id: this.nextStep++, patches, undo: pinPatches(done.undo, this.zone) };
     if (options.undoable !== false) this.steps = [...this.steps.slice(1 - UNDO_LIMIT), step];
-    this.commit(state, patches);
+    this.commit(applyPatches(this.state, patches), patches);
     return step;
   }
 
@@ -228,6 +242,14 @@ export class Client {
     if (this.status.ready) void this.sync();
   }
 
+  /** Shows all times anew after the device moved to another time zone. */
+  checkZone(): void {
+    const zone = this.readZone();
+    if (zone === this.zone) return;
+    this.zone = zone;
+    this.emit();
+  }
+
   /** Reads what other tabs stored while this one was frozen and heard nothing. */
   async reload(): Promise<void> {
     const { patches, cursor } = await this.storage.load();
@@ -242,8 +264,8 @@ export class Client {
   }
 
   private ctx(): Ctx {
-    const at = new Date(this.nowMs());
-    return { now: readNow(at), nowIso: at.toISOString(), clock: this.clock, newId };
+    const ms = this.nowMs();
+    return { now: nowIn(ms, this.zone), nowIso: new Date(ms).toISOString(), clock: this.clock, newId, timeZone: this.zone };
   }
 
   private setStatus(change: Partial<SyncStatus>): void {
@@ -335,7 +357,7 @@ export class Client {
     this.active = null;
     this.setStatus({ syncing: false, problem });
     if (problem === null && !this.stopped) {
-      const mended = [...movedAway(this.state, this.clock), ...clearReminderDates(this.state, this.clock)];
+      const mended = [...movedAway(this.state, this.clock), ...clearReminderDates(this.state, this.clock), ...pinOldTimes(this.state, this.zone)];
       if (mended.length > 0) this.commit(applyPatches(this.state, mended), mended);
       this.settleInbox();
     }

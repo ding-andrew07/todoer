@@ -1067,7 +1067,9 @@ function planFiles(
     if (dueKey(want.due) !== dueKey(base.due) && !ruleKept) {
       if (want.due && want.reminder) return void fail(e, NO_DATE);
       try {
-        const due = want.due && resolveDue(want.due, base.due, now);
+        let due = want.due && resolveDue(want.due, base.due, now);
+        // Only the next date was changed, so the rule still goes by the clock it was made for.
+        if (due?.recurring && task.due?.zone && due.string === task.due.string) due = { ...due, zone: task.due.zone };
         if (due?.date !== task.due?.date || (due?.recurring && due.string !== task.due?.string) || due?.recurring !== task.due?.recurring) {
           fields.due = due;
         }

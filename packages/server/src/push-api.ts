@@ -18,7 +18,7 @@ export interface PushParts {
 const invalid = (message: string): HttpError => new HttpError(400, 'invalid_request', message);
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-function validZone(timeZone: string): boolean {
+export function validZone(timeZone: string): boolean {
   // Intl also takes offsets such as +01:00, which know nothing of daylight saving time.
   if (!/^[A-Za-z][A-Za-z0-9_+/-]{0,63}$/.test(timeZone)) return false;
   try {

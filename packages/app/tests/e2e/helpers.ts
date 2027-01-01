@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { applyPatches, ClockSource, emptyState, execute } from '@todoer/core';
+import { applyPatches, ClockSource, emptyState, execute, localizer, pinPatches } from '@todoer/core';
 import type { Command, State } from '@todoer/core';
 import { createServer } from '../../../server/src/index.ts';
 import type { ServerOptions, TodoerServer } from '../../../server/src/index.ts';
@@ -9,6 +9,9 @@ import type { Seed } from './seed.ts';
 
 export { expect };
 export { emptySeed, sampleSeed, SeedBuilder, seedOf, TEST_ISO, TEST_NOW } from './seed.ts';
+
+/** As in playwright.config.ts. */
+const ZONE = 'America/New_York';
 
 /** The real server on a free port, with its data in memory and the app built by global-setup.ts. */
 export class TestServer {
@@ -29,7 +32,7 @@ export class TestServer {
     return new TestServer(server);
   }
 
-  /** What the server holds now, for checking that a change was synced. */
+  /** What the server holds now, with local times, for checking that a change was synced. */
   state(): State {
     let state = emptyState();
     for (let cursor = 0, more = true; more;) {
@@ -37,7 +40,7 @@ export class TestServer {
       state = applyPatches(state, reply.patches);
       ({ cursor, more } = reply);
     }
-    return state;
+    return localizer()(state, ZONE);
   }
 
   /** Changes something as another device would; open pages get it at once. */
@@ -46,10 +49,10 @@ export class TestServer {
     const ids = `other-${this.clock.next().replaceAll(/\D/g, '').slice(-9)}`;
     let n = 0;
     const { patches } = execute(state, command, {
-      now: TEST_NOW, nowIso: TEST_ISO, clock: this.clock, newId: () => `${ids}-${++n}`,
+      now: TEST_NOW, nowIso: TEST_ISO, clock: this.clock, newId: () => `${ids}-${++n}`, timeZone: ZONE,
     });
     if (patches.length === 0) throw new Error(`Command did nothing: ${JSON.stringify(command)}`);
-    this.server.sync({ deviceId: 'elsewhere', cursor: 0, patches });
+    this.server.sync({ deviceId: 'elsewhere', cursor: 0, patches: pinPatches(patches, ZONE) });
   }
 
   private closed: Promise<void> | undefined;

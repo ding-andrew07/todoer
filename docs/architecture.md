@@ -20,6 +20,11 @@
 - Auth: `Authorization: Bearer <token>` or the `todoer_session` cookie. With no token configured the server refuses to listen on anything but 127.0.0.1. Requests with an unexpected Host or Origin are refused, also locally, so web pages in a browser cannot reach it.
 - Text answers from 1 KB are sent as brotli or gzip. Files outside `assets/` are `no-cache` with an ETag.
 
+## Times
+- Stored and synced as moments in UTC, `2027-01-05T13:00Z`: `due.date`, `deadline`, `at` of a fixed alert and `dueDate` of a completion. Whole days, `2027-01-05`, have no zone and stay that day everywhere. A repeating `due` with a time also has `zone`, the IANA name its rule goes by.
+- Core's rules, the app and the Markdown files work with the device's wall clock. Each client converts at its edge: `localizer` for what it reads, `pinPatches` for what it writes. In local data `due.zone` is there only when it is another zone.
+- Times without a zone, from older versions and the import, count as local until the app turns them into moments after a sync (`pinOldTimes`), with a clock just above the old one so that later edits still win.
+
 ## Alerts to phones
 Only with the server option `push: true` (`main.ts` sets it, the desktop app does not); otherwise `/api/push/*` is 404. All need the same sign-in as `/api/sync`.
 - `GET /api/push/key` -> `{ publicKey }`. `POST /api/push/subscribe { subscription, timeZone, name }`, repeated to update. `POST /api/push/unsubscribe { endpoint }`. `POST /api/push/test { endpoint }`.

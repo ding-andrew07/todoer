@@ -39,7 +39,7 @@ Written after the title, each with a space before it, in any order. Nothing but 
 | Detail | Meaning |
 |---|---|
 | `(p1)` `(p2)` `(p3)` | Priority, p1 is highest. None means p4. |
-| `(due: 2026-12-31)` `(due: 2026-12-31T15:00)` | Due date, or date and time (24 h, local) |
+| `(due: 2026-12-31)` `(due: 2026-12-31T15:00)` | Due date, or date and time (24 h, on this computer's clock) |
 | `(due: tomorrow at 9am)` | Phrases work when writing. The app replaces them with the date. |
 | `(due: every friday at 3pm)` | Repeating rule, see below |
 | `(deadline: 2026-12-31)` | Deadline, only as YYYY-MM-DD or, with a time, YYYY-MM-DDTHH:MM |
@@ -51,6 +51,8 @@ Written after the title, each with a space before it, in any order. Nothing but 
 The app adds the next occurrence to a repeating rule. Leave `next:` out when writing a new rule:
 
     (due: every friday at 3pm | next: 2027-01-01T15:00)
+
+All times are exact moments shown on this computer's clock. In another time zone the app rewrites the files with the time there. The text of a repeating rule stays as it was written and goes by the clock of the zone it was made in, so its `next:` can show another time than the rule.
 
 ## How to
 

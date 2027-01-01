@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach } from 'vitest';
-import { ClockSource, execute, renderProject } from '@todoer/core';
+import { ClockSource, execute, localizer, pinPatches, renderProject } from '@todoer/core';
 import type { Command, State, Task } from '@todoer/core';
 import { createServer } from '@todoer/server';
 import type { TodoerServer } from '@todoer/server';
@@ -23,6 +23,7 @@ export function tempFolder(): string {
   return folder;
 }
 
+const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const NOW = { date: '2026-03-11', time: '10:00' };
 
 /** Another device, such as the app window. */
@@ -37,16 +38,17 @@ export class Device {
     this.replica = new Replica(server, name, nowMs);
   }
 
+  /** With local times, as the app sees them. */
   async state(): Promise<State> {
     await this.replica.sync();
-    return this.replica.state;
+    return localizer()(this.replica.state, ZONE);
   }
 
   async run(...commands: Command[]): Promise<void> {
     const result = execute(await this.state(), { type: 'batch', commands }, {
-      now: NOW, nowIso: new Date().toISOString(), clock: this.replica.clock as ClockSource, newId: () => `${this.name}${++Device.n}`,
+      now: NOW, nowIso: new Date().toISOString(), clock: this.replica.clock as ClockSource, newId: () => `${this.name}${++Device.n}`, timeZone: ZONE,
     });
-    await this.replica.sync(result.patches);
+    await this.replica.sync(pinPatches(result.patches, ZONE));
   }
 
   /** Open tasks by title; the last one when several have the same title. */

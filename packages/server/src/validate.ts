@@ -1,4 +1,5 @@
 import type { Alert, Due, Entities, EntityType, Patch, ViewOptions } from '@todoer/core';
+import { validZone } from './push-api.ts';
 
 export interface SyncRequest {
   deviceId: string;
@@ -57,6 +58,9 @@ const localTime = (v: unknown, pattern: RegExp): boolean => {
 };
 const date: Check = (v) => localTime(v, /^\d{4}-\d\d-\d\d$/);
 const dateTime: Check = (v) => localTime(v, /^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
+const moment: Check = (v) => typeof v === 'string' && v.endsWith('Z') && dateTime(v.slice(0, -1));
+// Without a zone from clients and data from before times were moments.
+const anyDate = either(date, dateTime, moment);
 const timestamp: Check = (v) => matching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z$/)(v)
   && !Number.isNaN(Date.parse(v as string));
 
@@ -64,12 +68,16 @@ const title = text(20_000);
 const description = text(200_000);
 const label = text(100);
 
-const due = shape<Due>({ date: either(date, dateTime), string: text(1000), recurring: bool });
+const dueShape = { date: anyDate, string: text(1000), recurring: bool };
+const due = either(
+  shape<Omit<Due, 'zone'>>(dueShape),
+  shape<Required<Due>>({ ...dueShape, zone: (v) => typeof v === 'string' && validZone(v) }),
+);
 const minutes: Check = (v) => Number.isSafeInteger(v) && Math.abs(v as number) <= 1e9;
 const alert = either(
   shape<Extract<Alert, { type: 'relative' }>>({ id, type: oneOf('relative'), minutesBefore: minutes }),
   shape<Extract<Alert, { type: 'deadline' }>>({ id, type: oneOf('deadline'), minutesBefore: minutes }),
-  shape<Extract<Alert, { type: 'absolute' }>>({ id, type: oneOf('absolute'), at: dateTime }),
+  shape<Extract<Alert, { type: 'absolute' }>>({ id, type: oneOf('absolute'), at: either(dateTime, moment) }),
 );
 const months: Check = (v) => Number.isSafeInteger(v) && (v as number) >= 1 && (v as number) <= 120;
 const DAYS = oneOf('all', 'today', 'week', 'overdue', 'none');
@@ -90,7 +98,7 @@ const view: Check = (v) => fullView(isObject(v) ? { filterDeadline: 'all', ...v 
 const FIELDS: { [T in EntityType]: Shape<Omit<Entities[T], 'id'>> } = {
   task: {
     title, description, projectId: ref, sectionId: orNull(ref), parentId: orNull(ref), order,
-    priority: oneOf(1, 2, 3, 4), due: orNull(due), deadline: orNull(either(date, dateTime)), alerts: listOf(alert, 100),
+    priority: oneOf(1, 2, 3, 4), due: orNull(due), deadline: orNull(anyDate), alerts: listOf(alert, 100),
     reminder: bool, reminderOrder: orNull(order), homeOrder: orNull(order), keepInTouch: orNull(months), collapsed: bool,
     completedAt: orNull(timestamp), createdAt: either(timestamp, oneOf('')), deleted: bool,
   },
@@ -102,7 +110,7 @@ const FIELDS: { [T in EntityType]: Shape<Omit<Entities[T], 'id'>> } = {
     projectId: ref, name: title, order, collapsed: bool, people: bool, archivedAt: orNull(timestamp), deleted: bool,
   },
   completion: {
-    taskId: ref, title, projectId: ref, dueDate: orNull(either(date, dateTime)),
+    taskId: ref, title, projectId: ref, dueDate: orNull(anyDate),
     completedAt: either(timestamp, oneOf('')), deleted: bool,
   },
   contact: {

@@ -554,3 +554,33 @@ test('any mix of edits, undo, outages and lost replies ends with equal copies ev
     }
   }), { numRuns: 60 });
 }, 30_000);
+
+test('times are moments on the server and follow the device to another zone', async () => {
+  const server = new FakeServer();
+  let zone = 'America/New_York';
+  const c = await started(server, { timeZone: () => zone, nowMs: () => Date.parse('2027-01-04T12:00:00Z') });
+  c.run({ type: 'task.add', id: 't', title: 'Call', due: { date: '2027-01-05T08:00', string: 'x', recurring: false } });
+  await settled(c);
+  expect(server.state.tasks.get('t')!.due!.date).toBe('2027-01-05T13:00Z');
+  expect(c.getState().tasks.get('t')!.due!.date).toBe('2027-01-05T08:00');
+
+  const heard = vi.fn();
+  c.subscribe(heard);
+  zone = 'Europe/Paris';
+  c.checkZone();
+  expect(heard).toHaveBeenCalled();
+  expect(c.getState().tasks.get('t')!.due!.date).toBe('2027-01-05T14:00');
+  c.run({ type: 'task.update', id: 't', fields: { due: { date: '2027-01-05T15:00', string: 'x', recurring: false } } });
+  expect(c.undo()).toBe(true);
+  expect(c.getState().tasks.get('t')!.due!.date).toBe('2027-01-05T14:00');
+});
+
+test('times from an older version become moments after a sync', async () => {
+  const server = new FakeServer();
+  server.handle({ deviceId: 'old', cursor: 0, patches: [{
+    type: 'task', id: 't', clock: '000000000001000-00000-old', fields: { title: 'Old', deadline: '2027-01-05T08:00' },
+  }] });
+  const c = await started(server, { timeZone: () => 'America/New_York' });
+  await vi.waitFor(() => expect(server.state.tasks.get('t')!.deadline).toBe('2027-01-05T13:00Z'));
+  expect(c.getState().tasks.get('t')!.deadline).toBe('2027-01-05T08:00');
+});

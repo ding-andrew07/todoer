@@ -330,3 +330,14 @@ describe('people', () => {
     expect(() => server.sync(push(patch(type, fields)))).toThrow(SyncError);
   });
 });
+
+it('takes moments, and a zone that exists', async () => {
+  const server = await start();
+  const send = (fields: object): unknown => server.sync(push({ type: 'task', id: 't', fields, clock: clockAt(1000) }));
+  const due = { date: '2027-01-05T13:00Z', string: 'every day at 8am', recurring: true };
+  send({ due: { ...due, zone: 'America/New_York' }, deadline: '2027-01-05T13:00Z', alerts: [{ id: 'a', type: 'absolute', at: '2027-01-05T13:00Z' }] });
+  send({ due });
+  for (const bad of [{ ...due, zone: 'Mars/Base' }, { ...due, zone: null }, { ...due, date: '2027-02-30T13:00Z' }, { ...due, date: '2027-01-05Z' }]) {
+    expect(() => send({ due: bad })).toThrow('task.due');
+  }
+});

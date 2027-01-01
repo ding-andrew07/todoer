@@ -9,7 +9,7 @@ import { httpTransport } from './transport.ts';
 import type { Patch } from '@todoer/core';
 
 export { currentNow, readNow, useNow, useToday } from './clock.ts';
-export { INBOX_NAME } from './client.ts';
+export { deviceZone, INBOX_NAME } from './client.ts';
 export { newId } from './storage.ts';
 export type { Step, SyncStatus } from './client.ts';
 
@@ -40,8 +40,12 @@ export function startClient(): void {
   void client.start();
   window.addEventListener('online', () => client.wake());
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') client.wake();
+    if (document.visibilityState !== 'visible') return;
+    client.checkZone();
+    client.wake();
   });
+  window.addEventListener('focus', () => client.checkZone());
+  setInterval(() => client.checkZone(), 60_000);
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) void client.reload();
   });
